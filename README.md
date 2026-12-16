@@ -1,186 +1,30 @@
-# dsh-api · AI 网关
+# AI 网关 · dsh-apis
 
-[![ci](https://github.com/pscly/dsh-api/actions/workflows/ci.yml/badge.svg)](https://github.com/pscly/dsh-api/actions/workflows/ci.yml)
-[![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
-[![node](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
-[![dsh](https://img.shields.io/badge/dsh-0.2.2--rc.1%20..%200.3-4d6bfe.svg)](package.json)
+**原作者：[pscly](https://github.com/pscly)** · [原项目 dsh-api](https://github.com/pscly/dsh-api)
 
-把任意 OpenAI 兼容中转站变成 **DeepSeek Harness 的原生模型入口**。
+非官方修改版，由 [Torsimi](https://github.com/Torsimi) 跟 AI 许愿修改而来。修改日期：2026-12-16。感谢原作者开源分享。本版遵循 GPL-3.0-only，不提供担保。
 
-用站点账号登录一次，插件就签发一个真实可用的令牌、把模型目录连同单价与上下文窗口拉进选择器，
-额度、用量、充值与链路诊断收在同一个控制台里——不用再开浏览器标签页对账。
+## 快速开始
 
-![模型与价格](assets/screenshots/models.png)
+1. 打开「设置 → AI 网关 → 站点与密钥」，添加站点或导入已有 API 密钥。登录不会自动创建密钥。
+2. 选择 New API、Sub2API 或自动识别。通用 OpenAI 兼容站点请从「导入密钥 → 新站点」接入。
+3. 在「分组」中点「管理模型组」，勾选模型。点「参数」可设置图片输入和推理档位，保存后在对话中选择对应分组。
 
-## 它解决什么问题
+## 功能说明
 
-接一个中转站本来要做四件事：登录、造一个能用的令牌、把模型抄进选择器、记住还剩多少钱。手抄的模型列表会过期，令牌会带星号，额度要去网页上看——而中转站的模型价格和上下文窗口每次开通新渠道都会变。
+- **多站点、多密钥**：每把密钥独立选择模型、命名和启停。网关分组也可在 DSH「设置 → 模型」中管理；宿主自定义服务商目录只读展示。
+- **模型参数**：修改显示名称、上下文、最大输出和推理档位映射。缺少站点声明时通用默认值为 1M / 128K，实际以模型能力为准。
+- **图片理解**：开启图片输入后上传图片。仅适用于支持视觉输入的模型和中转渠道，不是图片生成开关。
+- **API余额**：勾选多个站点汇总余额，按实际充值汇率换算人民币。绿色负数是账户余额变化，不是独立结算凭证。
+- **用量**：按站点查看近 14 天趋势、请求费用、输入输出和耗时，支持分页及本页筛选。
+- **充值和诊断**：查看站点支持的充值方式，检查登录、模型目录和请求状态。
 
-这个插件把这四件事变成一次登录：
+## 协议与限制
 
-- **令牌自己建，而且验证过能用**。New API v1.0.0 起，`/api/token/` 列出的是**掩码**（`7XlB**********kg8B`），明文只能从 `POST /api/token/:id/key` 取。直接把列表里的 `key` 存下来是这类插件最常见的错：面板显示"已连接"，每条消息都 401。
-- **模型的价格与上下文来自站点自己**。`/v1/models` 只给 id；上下文窗口、识图/思考能力、每 1M token 的价格都从 `/api/pricing` 的 `model_ratio`、`completion_ratio`、`tags` 推出来（`tags` 里带 `1M`/`500K`、`识图`、`思考`）。
-- **额度按站点自己的货币显示**。`/api/status` 的 `quota_display_type`、`usd_exchange_rate`、`quota_per_unit` 决定 `¥16.84` 还是 `$2.31` 还是 `8420000 额度`，和站点控制台一致。
-- **登录不会十五分钟后失效**。控制面用的是 15 分钟 JWT + 30 天刷新 cookie，插件在到期前 2 分钟静默续期，401 时只重试一次。
+New API 功能最完整；Sub2API 支持基础邮箱登录、余额读取和导入密钥，暂不支持套餐管理及自动续期。通用 OpenAI 兼容模式需支持模型列表和聊天补全，不提供账号余额。第三方站点可能修改接口或需要额外验证。
 
-## 装
+## 使用提醒
 
-```sh
-dsh plugin --profile <你的 profile> add dsh-apis
-```
+仅使用你有权访问的站点和密钥。对话文字与图片会发送给所选中转站，请勿上传敏感资料。导入的密钥仅从本机移除；删除插件创建的密钥可能同时删除站点令牌。分享时只发送安装包，不要分享个人配置目录。
 
-**必须用 `dsh plugin` 装，不要 `npm i dsh-apis`。** 插件是靠包内的 `cordis.patch.yml`（bundle 补丁）被
-DSH 加载的，只有 `dsh plugin add` 会把这条补丁登记进 profile；`npm i` 只把文件放进 `node_modules`，
-设置页里根本不会出现「AI 网关」这一节，看起来像是装失败了。
-
-**这里只登录，不替你注册。** New API 的注册通常要邀请码、邮箱验证或管理员开通，插件猜不到，也不会
-拿你的密码去试着开号——没有账号就先去站点注册，再回来登录。（本作者的另一个插件
-[dsh-sub2api](https://github.com/pscly/dsh-sub2api) 会自动注册，那是因为 sub2api 默认开着开放注册；
-两者的差别是站点策略，不是插件脾气。）
-
-想跟着 main 走：`add github:pscly/dsh-api`。插件在设置页里显示为 **AI 网关**。
-
-然后打开 设置 → **AI 网关** → 账号页，点「站点」那一行的**修改**，填你的中转站地址即可
-（不用改文件，也不用重启）。没配置时登录页也会直接让你填。
-
-也可以写进 profile 的 `cordis.patch.yml`——两种方式都行，但 **patch 里的优先**：一旦那里写了
-`apiBase`，面板的「修改」就改不动了（会明确告诉你原因）。想交回面板管，删掉 patch 里
-`llm-dshapi` 那一条的 `apiBase`；删完如果文件里没有别的条目，**留一行 `[]`**，空文件会让 DSH 起不来。
-
-> ⚠️ **先看这一条**：新 profile 的这个文件内容是空数组标记 `[]`。**要先把那一行 `[]` 删掉**，
-> 再写下面的条目——直接把内容追加在 `[]` 后面，YAML 会解析失败，整个 DSH 起不来
-> （报 `YAMLException … a document separator is expected`）。文件里已有其他条目时，直接追加即可。
-
-```yaml
-- id: llm-dshapi
-  config:
-    apiBase: "https://relay.example.com"
-```
-
-改完**需要重启 DSH** 才生效（配置在插件加载时读取一次）。
-
-> `id` 是包内条目 id（`llm-dshapi`），不是包名，也不是 provider 名。写错**不会报错**，补丁被静默忽略——
-> 面板里的「站点地址」与实际不符时，先核对这一行的 `id`。改完验一下：
->
-> ```sh
-> curl -s -b cookies.txt http://127.0.0.1:PORT/api/dshapi/status | jq .data.apiBase
-> ```
-
-## 自测：真的能聊一句吗
-
-面板正常、登录成功、模型列表有内容，都不代表能聊天——0.3.13 之前 provider 根本没注册上，
-面板全程看起来健康。想确认这条链路真的通：
-
-```sh
-DSHAPI_USER=你的账号 DSHAPI_PASSWORD=你的密码 npm run verify:live
-```
-
-它会对站点发一次极小的真实请求（登录 → 取/建令牌 → 同步目录 → 流式问一句「只回复两个字：收到」），
-逐步打印 ✓/✗，退出码非零就是没通。`DSHAPI_SITE` 可换站点，`DSHAPI_MODEL` 可指定模型。
-这条不在 `npm test` 里：它花钱、要凭据，而且站点对登录有限流。
-
-## 登录不上怎么办
-
-插件**不代改密码、也不代注册**：重置密码要收邮箱验证码，那件事只能你在站点页面做。
-
-- 登录页有「忘记密码？去站点重置」，直接开站点的重置页；改完用新密码回来登录，
-  **已建的令牌照旧可用**，不用重建。
-- 站点开了自助注册时，登录页还有「还没有账号？去注册」；关着的话找站点管理员开号。
-- 重置页地址各家部署不一样，可以在配置里用 `resetPasswordUrl` 指到你自己的那一页
-  （留空则用 `<站点地址>/console`）。
-
-## 用
-
-**忘记密码？** 登录卡片下有这一项，两步都在面板里：先「发送重置链接」，把邮件里的链接（整条都行）
-粘进「重置码」，再决定要不要顺手设一个新密码。
-
-New API 的默认实现是**给你邮箱发一个新密码**，而不是让你自己设；所以「新密码」那栏可以留空——留空就
-用邮件里的那个登录。如果站点给重置表单加了人机验证（Turnstile），插件过不去，会直接告诉你回站点做这
-一步，而不是丢一个看不懂的报错。
-
-设置 → **AI 网关** → 用站点账号密码登录。之后：
-
-| 标签页 | 能做什么 |
-|---|---|
-| 模型 | 搜索/筛选、逐个开关是否出现在选择器里、置顶常用的、手动修正某个模型的上下文窗口 |
-| 账号 | 看登录态与凭据有效期、显示/复制/重建令牌、删掉插件建的那个、退出 |
-| 用量 | 近 14 天消耗柱状图、最近 30 次请求的模型/token/费用/结果 |
-| 充值 | 跳站点收银台、兑换码、邀请码 |
-| 诊断 | 登录、访问令牌、密钥、额度、目录、价格、推理端点等自检（按登录态最多七项，未登录只看得到四项）；最近的流式请求结局 |
-| 反馈 | 一键复制环境信息、写邮件 |
-
-![账号与令牌](assets/screenshots/account.png)
-
-另外：侧栏有一个可选的余额徽章，输入框右侧有一个额度药丸，余额为 0 时首屏会提示去充值。
-
-诊断页把"为什么用不了"拆成最多七项能各自验证的检查（未登录时只有四项，因为额度/推理端点都要先登录才有得测），和最近几次流式请求的结局：
-
-![诊断](assets/screenshots/diagnose.png)
-
-## 兼容范围
-
-| 项目 | 要求 |
-|---|---|
-| New API 服务端 | **v1.0.0 及以上**（控制面用 Bearer JWT + 刷新 cookie）。更早的 cookie + `New-Api-User` 版本不支持 |
-| DSH | `>=0.2.2-rc.1 <0.3.0` |
-| Node | `>=22` |
-
-同样形状的网关（one-api 的新版本、自建 fork）只要控制面是这一套就能用；差得远的话，换掉 `lib/gateways/` 这一层即可，上层不用动。
-
-## 安全
-
-- **密码只出现一次**：只用于登录那一个请求，不落盘、不进日志、不出现在错误信息里。站点不是 HTTPS 时拒绝发送（本机地址除外）。
-- **令牌存在 DSH 凭据库**（`$DSH_HOME/.credentials.yaml`，`0600`），按 profile 隔离，不同 profile 用不同的凭据引用。
-- **面板接口只接受同源或本机请求**：带 `Origin`/`Referer` 的请求必须是本站源；`Content-Type` 必须真是 `application/json`（不是包含这几个字），跨站表单带不了它。
-- **错误信息先脱敏**：`sk-…`、`Bearer …`、`new_api_refresh=…`、JWT、URL 里的密码在进入日志或面板之前就被替换掉。
-
-细节见 [docs/security.md](docs/security.md)。
-
-## 开发
-
-```sh
-npm install --ignore-scripts --legacy-peer-deps
-node scripts/link-host.mjs      # 把宿主包链进来，测试要用
-npm test                        # 离线测试：假站点 + 假宿主，不联网
-```
-
-测试覆盖的是**行为**而不是行数：掩码令牌不会被保存、过期令牌会续期且只重试一次、`200 {success:false}` 不会被当成功、跨站 POST 会被拒、面板在数据只到一半时不炸。
-
-`npm run check:all` 额外查未使用的导入、没人用的导出、文档里的死链、以及 `npm pack` 会不会漏文件。
-
-参考截图由 `scripts/screenshots/` 生成，不是手拍的：
-
-```sh
-npm run shots:render                    # 渲染成 HTML（合成数据）
-python3 -m http.server 8099 --directory /tmp/dshapi-shot &
-npm run shots:capture -- --base http://127.0.0.1:8099
-```
-
-更多见 [DEVELOPMENT.md](DEVELOPMENT.md)。
-
-## 目录
-
-```
-lib/
-  index.js            插件入口：把宿主服务接到各层
-  routes.js           面板 HTTP 接口（守卫、并发、错误翻译都在这里）
-  adapter.js          LLM 适配器（协议交给 openai-compatible 传输层）
-  catalog.js          模型目录、上下文窗口解析、可见性
-  pricing.js          价格与能力：从站点 /api/pricing 推出来
-  session.js          会话与令牌：15 分钟令牌的续期与串行化
-  panel-store.js      面板状态（可见性、置顶、窗口覆盖）
-  config.js           配置读取（每次访问都重读）
-  schema.js           设置页字段
-  client.js           浏览器面板
-  gateways/
-    interface.md      网关接口约定
-    newapi/           New API 实现
-```
-
-## 许可
-
-GPL-3.0-only。
-
----
-
-English: [README.en.md](README.en.md)
+安装时请通过包管理器安装完整依赖，不要仅解压到空目录。

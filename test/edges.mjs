@@ -19,7 +19,7 @@ import { ModelCatalog, normalizeModels, servesChat } from "../lib/catalog.js";
 import { PanelStore, clampContext, cleanIds } from "../lib/panel-store.js";
 import { SessionStore } from "../lib/session.js";
 import { makeRoutes } from "../lib/routes.js";
-import { GatewayError, explainGatewayMessage, findSetCookie, isMaskedKey, maskSecret, readableMessage } from "../lib/util.js";
+import { GatewayError, explainGatewayMessage, findSetCookie, isMaskedKey, isTokenAlreadyGone, maskSecret, readableMessage } from "../lib/util.js";
 import { buildFactTable, factsFromPricing, formatQuota, moneyFromStatus, parseContextTag, pricePerMTokens } from "../lib/pricing.js";
 import { pickToken, assertUsableKey } from "../lib/provision.js";
 import { resolveConfig } from "../lib/config.js";
@@ -261,6 +261,18 @@ group("[8] 上下文窗口的解析与夹取");
   equal("clip 上限", clampContext(1e12), 10_000_000);
   equal("合法值原样", clampContext(200000), 200000);
   equal("模板里的 1M 不会被当成窗口", factsFromPricing({ model_name: "x", tags: "对话,1M" }).contextWindow, 1_000_000);
+
+  // Legacy single-site catalogue (and the panel's per-model view) uses the same evidence-based
+  // fallback as the multi-site hub. A site tag still wins; an unverified id stays on the fallback.
+  const catalog = new ModelCatalog({ api: {}, cachePath: () => home.path("context-profile-cache.json"), apiBase: () => SITE, apiKey: () => "unused" });
+  const described = (id, facts) => {
+    catalog.models = [{ id }];
+    catalog.pricing = facts === undefined ? undefined : { facts: new Map([[id, facts]]) };
+    return catalog.describe(catalog.models[0]);
+  };
+  equal("旧单站点目录也为裸 GPT-6 id 识别 1.05M", [described("gpt-6.3-astra").contextWindow, described("gpt-6.3-astra").contextSource], [1_050_000, "builtin"]);
+  equal("旧目录仍让站点明确标签优先", [described("gpt-6.3-astra", { contextWindow: 400_000 }).contextWindow, described("gpt-6.3-astra", { contextWindow: 400_000 }).contextSource], [400_000, "site"]);
+  equal("旧目录未核实的 id 留空采用 1M 上下文与 128K 最大输出", [described("gpt-6.9-future").contextWindow, described("gpt-6.9-future").contextSource, described("gpt-6.9-future").maxTokens], [1_000_000, "default", 128_000]);
 }
 
 group("[9] 允许列表与 profile 隔离");
@@ -283,7 +295,7 @@ group("[10] 错误信息翻译");
 {
   matches("密码错", /用户名或密码/, explainGatewayMessage("Username or password is incorrect, or user has been banned"));
   matches("密码登录被关", /关闭了密码登录/, explainGatewayMessage("Password login has been disabled by administrator"));
-  matches("令牌无效", /重建令牌/, explainGatewayMessage("Invalid token (request id: abc)"));
+  matches("令牌无效", /切换|新建/, explainGatewayMessage("Invalid token (request id: abc)"));
   matches("余额不足", /余额不足/, explainGatewayMessage("Insufficient user quota, remaining quota: ¥0.000000"));
   matches("令牌到上限", /令牌数量到上限/, explainGatewayMessage("Maximum number of tokens reached (30)"));
   matches("名字太长", /令牌名称太长/, explainGatewayMessage("Token name is too long"));
@@ -719,6 +731,19 @@ group("[32] 修复过的坑：登录失败也要带回分步结果");
   ok("有失败的步骤", response.body.steps.some((step) => step.ok === false));
 }
 
+group("[33b] 远端令牌已不存在的识别：各分支英文/中文/HTTP 形状，绝不把权限或网络失败当不存在");
+{
+  const gone = (message, options = {}) => isTokenAlreadyGone(new GatewayError(message, options));
+  for (const [message, status] of [["not found", 200], ["token not found", 200], ["record not found", 200], ["the token was not found", 200], ["token does not exist", 200], ["令牌不存在", 200], ["记录不存在", 200], ["该令牌已被删除", 200], ["not found", 404], ["gone", 410]]) {
+    equal(`已不存在：${status} ${message}`, gone(message, { status }), true);
+  }
+  equal("结构化 not_found 码也识别", gone("未知错误", { code: "token_not_found", status: 400 }), true);
+  for (const [message, status] of [["permission denied", 403], ["too many requests", 429], ["站点自己出错了", 500], ["model not found", 404], ["invalid token", 401], ["request timed out", 504], ["request rejected", 400]]) {
+    equal(`真实失败不误判：${status} ${message}`, gone(message, { status }), false);
+  }
+  equal("普通 Error 与网络错误不算远端已删除", [isTokenAlreadyGone(new Error("not found")), isTokenAlreadyGone(new GatewayError("连接中断", { code: "network" }))], [false, false]);
+}
+
 group("[34] 修复过的坑：复用来的令牌不能当成「插件自己建的」");
 {
   // The delete button must never reach a token the user made by hand. Same name is not ownership —
@@ -1067,18 +1092,19 @@ group("[21] 适配器必须按「数组 + effect」注册，否则 provider 根�
 {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../lib/index.js", import.meta.url), "utf8");
-  // 宿主签名是 registerAdapter(providers, adapter)，providers 必须是数组：传字符串会按字符遍历，
-  // 于是注册出 "n"/"e"/"w"… 并抛错，聊天时报 no adapter registered for provider "newapi"。
-  ok("注册用的是数组", /registerAdapter\(\[PROVIDER\], adapter\)/.test(source), "必须是 [PROVIDER]");
-  ok("不再有字符串形式", !/registerAdapter\(PROVIDER,/.test(source));
+  // 宿主签名是 registerAdapter(providers, adapter)，providers 必须是数组。多站点后提供商 id
+  // 来自每把启用密钥的 providerId；注册仍是单个数组调用，并用 replace 原子更新路由集合。
+  ok("注册用的是提供商数组", /registerAdapter\(ids, adapter\)/.test(source), "必须是 ids 数组");
+  ok("不再有字符串形式", !/registerAdapter\((PROVIDER|['"])/.test(source));
+  ok("用 replace 更新动态提供商集合", /handle\.replace\(ids\)/.test(source));
   ok("在 effect 里注册（卸载才释放）", /llmCtx\.effect\(/.test(source));
 }
 
-group("[22] 面板不再出现「计费倍率」这类数字");
+group("[22] 站点分组倍率只展示站点返回值，不再自造 ×N 形式芯片");
 {
   const { readFile } = await import("node:fs/promises");
   const client = await readFile(new URL("../lib/client.js", import.meta.url), "utf8");
-  ok("没有「计费倍率」字样", !/计费倍率/.test(client));
+  ok("站点令牌分组可展示站点给出的 ratio（如 0.24x）且只在名称后追加一次", /Number\.isFinite\(ratio\) \? ` · \$\{ratio\}x`/.test(client));
   ok("没有 ×N 形式的倍率芯片", !/倍率\s*×|×\s*\d/.test(client));
 }
 
@@ -1092,14 +1118,31 @@ group("[42] 运行时：apply() 之后 provider 真的挂在 llm 服务上");
   // shipped a build whose panel was healthy and whose every chat said
   // `no adapter registered for provider "newapi"`.
   const { apply } = await import("../lib/index.js");
-  const { FakeCredentials, SITE } = await import("./fake-world.mjs");
+  const { FakeCredentials, FakeGateway, SITE } = await import("./fake-world.mjs");
 
   const makeLlm = () => {
     const adapters = new Map();
-    const configured = [];
+    const directory = new Map();
     return {
       adapters,
-      configured,
+      directory,
+      registerConfigurableProviders(entries) {
+        if (!Array.isArray(entries) || entries.length === 0) throw new Error("INVALID_DIRECTORY");
+        const owned = new Set();
+        const commit = (next) => {
+          for (const entry of next) {
+            if (!entry || typeof entry.provider !== "string" || entry.provider === "" || typeof entry.displayName !== "string" || entry.displayName === "" || typeof entry.settingsNs !== "string" || entry.settingsNs === "") throw new Error("INVALID_DIRECTORY");
+            if ((directory.has(entry.provider) && !owned.has(entry.provider)) || next.filter((other) => other.provider === entry.provider).length > 1) throw new Error("DUPLICATE_DIRECTORY");
+          }
+          for (const id of owned) directory.delete(id);
+          owned.clear();
+          for (const entry of next) { directory.set(entry.provider, structuredClone(entry)); owned.add(entry.provider); }
+        };
+        commit(entries);
+        const dispose = () => { for (const id of owned) directory.delete(id); owned.clear(); };
+        dispose.replace = (next) => commit(next);
+        return dispose;
+      },
       registerAdapter(providers, adapter) {
         if (typeof providers === "string") {
           // Faithful to the host: it never checks the type, it iterates. A string yields chars.
@@ -1107,20 +1150,33 @@ group("[42] 运行时：apply() 之后 provider 真的挂在 llm 服务上");
         }
         if (!Array.isArray(providers) || providers.length === 0) throw new Error("INVALID_ADAPTER");
         for (const name of providers) adapters.set(name, adapter);
-        return () => { for (const name of providers) adapters.delete(name); };
-      },
-      registerConfigurableProviders(list) {
-        configured.push(...list);
-        return () => {};
+        const dispose = () => { for (const name of providers) adapters.delete(name); };
+        dispose.replace = (next) => {
+          for (const name of owned) adapters.delete(name);
+          owned.clear();
+          for (const name of next) { adapters.set(name, adapter); owned.add(name); }
+        };
+        const owned = new Set(providers);
+        return dispose;
       },
     };
   };
 
+  const fake = new FakeGateway({ requireOrigin: false });
+  fake.tokens.push({ id: 1, name: "legacy", key: "z".repeat(48), group: "", status: 1 });
+  const credentials = new FakeCredentials();
+  await credentials.set("DSHAPI_KEY", `sk-${"z".repeat(48)}`);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = fake.fetch;
   const llm = makeLlm();
   const effects = [];
   const ctx = {
+    fiber: { entry: { options: { id: "llm-dshapi-runtime-test" } } },
     logger: { info() {}, warn() {} },
-    get(name) { throw new Error(`service ${name} is not available`); },
+    get(name) {
+      if (name === "credentials") return credentials;
+      throw new Error(`service ${name} is not available`);
+    },
     effect(run) { const dispose = run(); effects.push(dispose); return dispose; },
     inject(names, run) {
       if (names.every((name) => name === "llm")) {
@@ -1130,18 +1186,57 @@ group("[42] 运行时：apply() 之后 provider 真的挂在 llm 服务上");
     },
   };
 
-  apply(ctx, { apiBase: SITE, panelPath: home.path("rt-panel.json"), modelsCachePath: home.path("rt-models.json") });
-  await new Promise((resolve) => setTimeout(resolve, 60));
+  try {
+    apply(ctx, {
+      apiBase: SITE,
+      autoDefaultModel: false,
+      fleetPath: home.path("rt-fleet.json"),
+      panelPath: home.path("rt-panel.json"),
+      modelsCachePath: home.path("rt-models.json"),
+      selectionPath: home.path("rt-selection.json"),
+    });
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    ok("迁移后的默认密钥注册为 newapi 提供商", llm.adapters.has("newapi"), `adapters=${[...llm.adapters.keys()].join(",")}`);
+    ok("没有注册出单个字符的 provider", ![...llm.adapters.keys()].some((name) => name.length === 1));
+    equal("提供商在对话选择器中带独立显示名称", llm.adapters.get("newapi")?.providerInfo("newapi").name, "Relay Example · dsh");
+    equal("启用密钥的模型组被适配器读取", llm.adapters.get("newapi")?.listModels ? (await llm.adapters.get("newapi").listModels("newapi")).length > 0 : false, true);
+    equal("运行中的网关分组同时登记到宿主可配置提供商目录", [...llm.directory.values()].map((entry) => ({ provider: entry.provider, displayName: entry.displayName, settingsNs: entry.settingsNs, settingsPath: entry.settingsPath, nativeAuth: entry.nativeAuth })), [{ provider: "newapi", displayName: "Relay Example · dsh", settingsNs: "llm-dshapi", settingsPath: ["groups"], nativeAuth: { env: [], oauth: false } }]);
+    ok("目录声明由适配器自行认证，不触发宿主派生密钥缺失红点", !("apiKeyEnv" in [...llm.directory.values()][0]) && [...llm.directory.values()][0].nativeAuth?.env.length === 0 && [...llm.directory.values()][0].nativeAuth?.oauth === false);
+    ok("分组目录不包含任何凭据或密钥明文", !JSON.stringify([...llm.directory.values()]).includes("sk-") && !JSON.stringify([...llm.directory.values()]).includes("zzzzzzzz"));
 
-  ok("provider 挂上了 llm 服务", llm.adapters.has("newapi"), `adapters=${[...llm.adapters.keys()].join(",")}`);
-  ok("没有注册出单个字符的 provider", ![...llm.adapters.keys()].some((name) => name.length === 1));
-  ok("选择器里有可配置条目", llm.configured.some((entry) => entry.provider === "newapi"));
-
-  // Unloading the plugin must release the route, or a reload would double-register it.
-  for (const dispose of effects.splice(0)) { if (typeof dispose === "function") dispose(); }
-  ok("卸载后 provider 被释放", !llm.adapters.has("newapi"), `adapters=${[...llm.adapters.keys()].join(",")}`);
+    // Unloading the plugin must release the routes, or a reload would leave stale providers.
+    for (const dispose of effects.splice(0)) { if (typeof dispose === "function") dispose(); }
+    ok("卸载后 provider 被释放", !llm.adapters.has("newapi"), `adapters=${[...llm.adapters.keys()].join(",")}`);
+    ok("卸载后模型设置里的分组目录也被释放", llm.directory.size === 0, `directory=${[...llm.directory.keys()].join(",")}`);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 }
 
+
+group("[42b] 宿主「设置 → 模型」目录从网关分组实时派生，不复制、不包含密钥");
+{
+  const { configurableGroupEntries } = await import("../lib/index.js");
+  const snapshot = [
+    { id: "k_aaaaaaaa", providerId: "newapi", providerName: "主力站点 · 工作", name: "dsh" },
+    { id: "k_bbbbbbbb", providerId: "dshapi-k-bbbbbbbb", providerName: "", name: "备用密钥" },
+  ];
+  const hub = { keyViews: () => snapshot };
+  const first = configurableGroupEntries(hub, "llm-dshapi");
+  equal("每个网关分组映射为一个宿主可配置提供商，均指向本插件命名空间", first, [
+    { provider: "newapi", displayName: "主力站点 · 工作", settingsNs: "llm-dshapi", settingsPath: ["groups"], nativeAuth: { env: [], oauth: false } },
+    { provider: "dshapi-k-bbbbbbbb", displayName: "备用密钥", settingsNs: "llm-dshapi", settingsPath: ["groups"], nativeAuth: { env: [], oauth: false } },
+  ]);
+  const schema = await import("../lib/schema.js");
+  ok("宿主目录地址由 schema 的 groups 对象声明，不回读旧单密钥 apiKeyEnv", Object.hasOwn(schema.Config.dict, "groups") && schema.Config.dict.groups.meta.volatile === true && first.every((entry) => entry.settingsPath[0] === "groups"));
+  ok("目录条目只有路由 id、显示名、设置地址与自认证标记，不含密钥或账号", first.every((entry) => Object.keys(entry).every((key) => ["provider", "displayName", "settingsNs", "settingsPath", "nativeAuth"].includes(key))));
+  snapshot[0].providerName = "主力站点 · 新名称";
+  snapshot.push({ id: "k_cccccccc", providerId: "dshapi-k-cccccccc", providerName: "第三个分组", name: "new" });
+  snapshot.splice(1, 1);
+  const next = configurableGroupEntries(hub, "llm-dshapi");
+  equal("插件内改名、新增、删除后再次派生即得到新的目录", next.map((entry) => `${entry.provider}:${entry.displayName}`), ["newapi:主力站点 · 新名称", "dshapi-k-cccccccc:第三个分组"]);
+  equal("缺少运行时命名空间时采用插件行 id", configurableGroupEntries({ keyViews: () => snapshot.slice(0, 1) }, "" )[0].settingsNs, "llm-dshapi");
+}
 
 group("[43] 出图模型在选择器里要说出来");
 {
@@ -1270,7 +1365,7 @@ group("[51] 换站点后，DSH 默认模型指向旧站模型时要自动修复"
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../lib/index.js", import.meta.url), "utf8");
   ok("会读 currentSelection", /service\.currentSelection\(\)/.test(source));
-  ok("用 nextDefaultModel 决策", /nextDefaultModel\(\{ applied, current, visible, known: all \}\)/.test(source));
+  ok("多提供商默认模型按当前提供商的模型组判断是否失效", /currentProvider\.models\.some\(\(model\) => model\.id === current\.model\)/.test(source) && /target = \{ provider: providers\[0\]\.providerId, model: providers\[0\]\.models\[0\] \}/.test(source));
 
   // A model hidden by the user's allowlist is not "gone": it still exists on the site.
   const all = [{ id: "a" }, { id: "hidden" }];

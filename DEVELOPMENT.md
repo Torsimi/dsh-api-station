@@ -24,6 +24,12 @@ npm test                          # 静态检查 + 三个测试文件，全部�
 dsh plugin --profile <你的 profile> add $PWD
 ```
 
+本地 `link:` 或手工解包 tarball 到 `local-plugins/dsh-apis` 时，目录里也必须有生产依赖，否则聊天首次加载传输层会报 `Cannot find package '@dsh-ai-providers/openai-compatible'`：
+
+```sh
+npm install --omit=dev --no-audit --no-fund --ignore-scripts --prefix "$DSH_PROFILE_DIR/local-plugins/dsh-apis"
+```
+
 再在那个 profile 的 `cordis.patch.yml` 里填地址：
 
 ```yaml
@@ -43,7 +49,11 @@ dsh plugin --profile <你的 profile> add $PWD
 
 | 路径 | 管什么 | 改网关时 |
 |---|---|---|
-| `lib/index.js` | 接线：宿主服务 → 各层；定时器与生命周期 | 换 `FooGateway` 那一行 |
+| `lib/index.js` | 接线：FleetHub → 动态 LLM 分组（原提供商）注册、路由、定时同步与生命周期 | 换 `FooGateway` 那一行 |
+| `lib/fleet.js` | 多站点注册表、每密钥的分组 id/名称、模型列表与逐模型覆盖、站点令牌分组、按路由取密钥；复用每站一个 `SessionStore` | 多协议网关扩展点 |
+| `lib/reasoning.js` | 常见模型家族的默认推理档位识别，把自定义档位/API 值转换成运输层 reasoning 字段 | 新增模型家族画像 |
+| `lib/context-profiles.js` | 默认 1M 上下文 / 128K 输出及有公开依据的模型家族内置窗口，优先于通用兜底、让位于显式配置/站点/覆盖；切模型误压缩相关修复在此扩充画像 | 仅添加已核对容量的型号 |
+| `lib/fleet-routes.js` | 多站点面板 HTTP 接口：站点登录/刷新/退出/移除、每密钥配置、导入与删除 | 不动 |
 | `lib/routes.js` | 面板 HTTP 接口、守卫、并发、错误翻译 | 不动 |
 | `lib/adapter.js` | LLM 适配器、错误翻译、流式重试 | 不动 |
 | `lib/catalog.js` | 模型目录、容量解析、可见性、思考等级 | 不动 |

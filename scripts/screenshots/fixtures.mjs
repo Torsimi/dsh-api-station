@@ -112,8 +112,26 @@ export const STATUS = {
   userId: 42,
   accessExpiresAt: Date.now() + 12 * 60_000,
   refreshExpiresAt: Date.now() + 27 * 24 * 3600_000,
+  fleet: true,
+  hasGateway: true,
   hasKey: true,
   keyMasked: "sk-9fQ2a…7Kd1",
+  maxKeys: 30,
+  providers: [
+    { keyId: "k_demo00000001", providerId: "newapi", name: "SVP AI · 主力文本组", siteId: "default", siteName: "SVP AI", baseUrl: "https://relay.example.com", siteGroup: "default", modelIds: ["hy4-flash", "claude-haiku-5-5", "deepseek-v4.1-flash"], modelCount: 3 },
+    { keyId: "k_demo00000002", providerId: "dshapi-k-demo00000002", name: "SVP AI · 深度推理组", siteId: "default", siteName: "SVP AI", baseUrl: "https://relay.example.com", siteGroup: "vip", modelIds: ["deepseek-v4.1-flash", "claude-sonnet-5"], modelCount: 2 },
+    { keyId: "k_demo00000003", providerId: "dshapi-k-demo00000003", name: "备用站 · 视觉组", siteId: "s-demo00000002", siteName: "备用中转", baseUrl: "https://backup.example.com", modelIds: ["claude-haiku-5-5", "grok-4.7"], modelCount: 2 },
+  ],
+  providerCount: 3,
+  keys: [
+    { id: "k_demo00000001", name: "dsh", masked: "sk-9fQ2a…7Kd1", source: "plugin", remoteId: 11, groupId: "default", createdAt: 1, siteId: "default", siteName: "SVP AI", providerId: "newapi", providerName: "SVP AI · 主力文本组", autoName: false, enabled: true, published: true, models: ["hy4-flash", "claude-haiku-5-5", "deepseek-v4.1-flash"], available: MODELS.slice(0, 8), overrides: {}, availableCount: 8, fetchedAt: Date.now(), error: null },
+    { id: "k_demo00000002", name: "work", masked: "sk-Work2…9Zz9", source: "plugin", remoteId: 12, groupId: "vip", createdAt: 2, siteId: "default", siteName: "SVP AI", providerId: "dshapi-k-demo00000002", providerName: "SVP AI · 深度推理组", autoName: false, enabled: true, published: true, models: ["deepseek-v4.1-flash", "claude-sonnet-5"], available: MODELS.slice(0, 8), overrides: {}, availableCount: 8, fetchedAt: Date.now(), error: null },
+    { id: "k_demo00000003", name: "backup", masked: "sk-Back3…4Qq4", source: "imported", createdAt: 3, siteId: "s-demo00000002", siteName: "备用中转", providerId: "dshapi-k-demo00000003", providerName: "备用站 · 视觉组", autoName: false, enabled: true, published: true, models: ["claude-haiku-5-5", "grok-4.7"], available: MODELS.slice(0, 8), overrides: {}, availableCount: 8, fetchedAt: Date.now(), error: null },
+  ],
+  sites: [
+    { id: "default", name: "SVP AI", autoName: false, apiBase: "https://relay.example.com", baseUrl: "https://relay.example.com", isDefault: true, loggedIn: true, expired: false, username: "example-user", email: "user@example.com", userId: 42, accessExpiresAt: Date.now() + 12 * 60_000, refreshExpiresAt: Date.now() + 27 * 24 * 3600_000, quota: 8_420_000, usedQuota: 1_180_000, requestCount: 268, group: "default", money: { quotaPerUnit: 500000, rate: 1, symbol: "¥" }, version: "v1.0.0-rc.52", groups: [{ id: "default", label: "默认分组", ratio: 1 }, { id: "vip", label: "会员通道", ratio: 1.5 }], published: 2, keys: [] },
+    { id: "s-demo00000002", name: "备用中转", autoName: false, apiBase: "https://backup.example.com", baseUrl: "https://backup.example.com", isDefault: false, loggedIn: false, expired: false, username: null, email: null, userId: null, accessExpiresAt: null, refreshExpiresAt: null, quota: null, usedQuota: null, requestCount: null, group: null, money: { quotaPerUnit: 500000, rate: 1, symbol: "¥" }, version: null, groups: [], published: 1, keys: [] },
+  ],
   quota: 8_420_000,
   usedQuota: 1_180_000,
   requestCount: 268,
@@ -148,13 +166,19 @@ export const STATUS = {
     // The screenshot's token is one the plugin created, so the delete button is available.
     managedKeyId: 7,
   },
-  feedbackEmail: "pscly@outlook.com",
+  feedbackEmail: "demo@example.test",
   // Where the sign-in screen's 忘记密码 link points; the real status derives it from apiBase.
   resetPasswordUrl: "https://relay.example.com/console",
   // Read from the package so the panel screenshot cannot show a version that is no longer shipped.
   version: PACKAGE_VERSION,
   site: { name: "SVP AI", version: "v1.0.0-rc.52", registerEnabled: true },
 };
+for (const site of STATUS.sites) {
+  const keys = STATUS.keys.filter((key) => key.siteId === site.id);
+  site.keys = keys;
+  site.published = keys.filter((key) => key.published === true).length;
+  site.providerNames = keys.filter((key) => key.published === true).map((key) => key.providerName);
+}
 
 export const DIAGNOSE = {
   // Two plausible lines, so the 最近事件 card is not empty in every screenshot. Real values come

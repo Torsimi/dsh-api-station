@@ -42,6 +42,9 @@ export class FakeGateway {
    * @param {boolean} [options.pricingDisabled] make `/api/pricing` 404
    * @param {boolean} [options.requireOrigin] reject a refresh without the site's own Origin
    * @param {number} [options.accessTokenTtlMs] set short to force a refresh
+   * @param {number} [options.deleteAbsentStatus] HTTP status when deleting an absent token (default 200 + not found)
+   * @param {boolean} [options.deleteDenied] answer DELETE with a permission error even for an existing token
+   * @param {Array<object>} [options.extraModels] extra relay models whose `/v1/models` entry has no capacity fields
    */
   constructor(options = {}) {
     this.username = options.username ?? "user@example.com";
@@ -54,6 +57,9 @@ export class FakeGateway {
     this.rewriteTokenName = options.rewriteTokenName;
     this.requireOrigin = options.requireOrigin !== false;
     this.accessTokenTtlMs = options.accessTokenTtlMs ?? 15 * 60_000;
+    this.deleteAbsentStatus = options.deleteAbsentStatus ?? 200;
+    this.deleteDenied = options.deleteDenied === true;
+    this.models = [...MODELS, ...(Array.isArray(options.extraModels) ? options.extraModels : [])];
 
     /** @type {Array<{id: number, name: string, key: string, group: string, status: number}>} */
     this.tokens = [];
@@ -140,6 +146,14 @@ export class FakeGateway {
     const route = `${method} ${url.pathname}`;
 
     if (url.pathname === "/api/status") return this._json(this._status());
+    if ((url.pathname === "/api/usage/token/" || url.pathname === "/api/usage/token") && method === "GET") {
+      const key = (bearer ?? "").replace(/^sk-/, "");
+      const token = this.tokens.find((entry) => entry.key === key);
+      if (token === undefined) return this._json({ success: false, message: "token not found" }, 401);
+      if (this.usageTokenUnavailable === true) return this._json({ success: false, message: "not found" }, 404);
+      // Upstream New API returns usage only. `usageExposesGroup` models forks that add the group.
+      return this._json({ code: true, message: "ok", data: { object: "token_usage", name: token.name, total_granted: 500000, total_used: 1000, total_available: 499000, unlimited_quota: true, model_limits: {}, model_limits_enabled: false, expires_at: 0, ...(this.usageExposesGroup === true ? { group: token.group, id: token.id } : {}) } });
+    }
     if (url.pathname === "/api/pricing") {
       if (this.pricingDisabled) return this._json({ success: false, message: "not found" }, 404);
       return this._json(this._pricing());
@@ -186,7 +200,7 @@ export class FakeGateway {
       return this._json({ success: true, data: { default: { desc: "Default", ratio: 1 }, vip: { desc: "VIP", ratio: 1.5 } } });
     }
     if (url.pathname === "/api/user/models") {
-      return this._json({ success: true, data: MODELS.map((model) => model.id) });
+      return this._json({ success: true, data: this.models.map((model) => model.id) });
     }
     if (url.pathname === "/api/user/aff") return this._json({ success: true, data: "AFF123" });
     if (url.pathname === "/api/user/topup/info") {
@@ -211,6 +225,16 @@ export class FakeGateway {
       return this._json({ success: true, data: { page: 1, page_size: 100, total: this.tokens.length, items: this.tokens.map((token) => this._tokenRow(token)) } });
     }
     if (url.pathname === "/api/token/" && method === "POST") return this._createToken(body);
+    if (url.pathname === "/api/token/" && method === "PUT") {
+      const token = this.tokens.find((entry) => entry.id === Number(body?.id));
+      if (token === undefined) return this._json({ success: false, message: "not found" });
+      const group = String(body?.group ?? "");
+      if (!["", "default", "vip"].includes(group)) return this._json({ success: false, message: "分组不存在或当前账号无权使用" });
+      token.group = group;
+      if (typeof body.name === "string" && body.name !== "") token.name = body.name;
+      if (body.status !== undefined) token.status = Number(body.status);
+      return this._json({ success: true, message: "", data: {} });
+    }
     if (/^\/api\/token\/\d+\/key$/.test(url.pathname) && method === "POST") {
       const id = Number(url.pathname.split("/")[3]);
       const token = this.tokens.find((entry) => entry.id === id);
@@ -219,6 +243,11 @@ export class FakeGateway {
     }
     if (/^\/api\/token\/\d+$/.test(url.pathname) && method === "DELETE") {
       const id = Number(url.pathname.split("/")[3]);
+      if (this.deleteDenied) return this._json({ success: false, message: "permission denied" }, 403);
+      if (!this.tokens.some((entry) => entry.id === id)) {
+        const status = this.deleteAbsentStatus === 404 ? 404 : 200;
+        return this._json({ success: false, message: status === 404 ? "token not found" : "not found" }, status);
+      }
       this.tokens = this.tokens.filter((entry) => entry.id !== id);
       return this._json({ success: true, data: {} });
     }
@@ -394,7 +423,7 @@ export class FakeGateway {
   _pricing() {
     return {
       success: true,
-      data: MODELS.map((model) => ({
+      data: this.models.map((model) => ({
         model_name: model.id,
         description: `${model.id} 的说明`,
         tags: model.tags,
@@ -409,7 +438,7 @@ export class FakeGateway {
       group_ratio: { default: 1, vip: 1.5 },
       usable_group: { default: "Default", vip: "VIP" },
       vendors: [{ id: 1, name: "Anthropic" }],
-      model_order: { requests: MODELS.map((model) => model.id) },
+      model_order: { requests: this.models.map((model) => model.id) },
     };
   }
 
@@ -449,7 +478,7 @@ export class FakeGateway {
       name: typeof this.rewriteTokenName === "function" ? this.rewriteTokenName(name) : name,
       // 48 random-looking characters, the real length of a v1.0.0 key.
       key: Array.from({ length: 48 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join(""),
-      group: String(body?.group ?? ""),
+      group: typeof body?.group === "string" && body.group !== "" ? body.group : "default",
       status: 1,
     };
     this.tokens.push(token);
@@ -525,7 +554,7 @@ export class FakeGateway {
     if (path === "/v1/models") {
       return this._respond({
         object: "list",
-        data: MODELS.map((model) => ({
+        data: this.models.map((model) => ({
           id: model.id,
           object: "model",
           created: 1_700_000_000,

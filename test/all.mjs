@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 const FILES = [
   "smoke.mjs",
   "edges.mjs",
+  "keys.mjs",
+  "fleet.mjs",
   "client-load.mjs",
 ];
 

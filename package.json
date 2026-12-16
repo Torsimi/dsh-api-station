@@ -1,7 +1,7 @@
 {
   "name": "dsh-apis",
-  "version": "0.3.27",
-  "description": "AI Gateway for DeepSeek Harness (DSH): connect any OpenAI-compatible relay with one site sign-in, get a working token automatically, and keep models, prices, context windows, quota, usage and diagnostics in one console.",
+  "version": "0.3.27-torsimi.1",
+  "description": "多协议 AI 网关：多站点、密钥分组、图片输入、人民币余额及用量。原作者 pscly，Torsimi 与 AI 非官方修改版。",
   "type": "module",
   "license": "GPL-3.0-only",
   "main": "./lib/index.js",
@@ -120,5 +120,12 @@
   "author": {
     "name": "pscly",
     "url": "https://github.com/pscly"
-  }
+  },
+  "contributors": [
+    {
+      "name": "Torsimi",
+      "url": "https://github.com/Torsimi"
+    }
+  ],
+  "private": true
 }
