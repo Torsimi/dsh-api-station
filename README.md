@@ -7,6 +7,7 @@
 
 本项目是 [dsh-api](https://github.com/pscly/dsh-api) 的非官方分支，原作者为 [pscly](https://github.com/pscly)，由 [Torsimi](https://github.com/Torsimi) 扩展。许可证为 [GPL-3.0-only](LICENSE)。
 [English](README.en.md)
+
 是完全基于原插件[dsh-api](https://github.com/pscly/dsh-api)的基础上跟AI许愿造出，主要是本人自用+给朋友用，若出现BUG，可自行对AI许愿进行修改，修改成自己要用的样子，这个插件是我的自用插件，只要我还在用dsh，版本更新导致不适用的情况我都会继续跟AI许愿进行更新。
 
 ## 安装
