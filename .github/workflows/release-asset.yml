@@ -1,0 +1,48 @@
+name: release-asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: Existing GitHub release id to attach the built package to
+        required: true
+        type: number
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install build dependencies
+        run: npm ci --ignore-scripts --legacy-peer-deps
+
+      - name: Build and pack slim plugin
+        run: |
+          npm run build:package -- .local/release
+          npm pack ./.local/release --pack-destination .local --json
+          sha256sum .local/dsh-api-station-*.tgz
+          ls -l .local/dsh-api-station-*.tgz
+
+      - name: Upload asset to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          case "$RELEASE_ID" in
+            ''|*[!0-9]*) echo "release_id must be numeric" >&2; exit 1 ;;
+          esac
+          asset="$(ls .local/dsh-api-station-*.tgz)"
+          name="$(basename "$asset")"
+          gh api --method POST \
+            -H "Content-Type: application/gzip" \
+            -H "Accept: application/vnd.github+json" \
+            --input "$asset" \
+            "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets?name=${name}"
