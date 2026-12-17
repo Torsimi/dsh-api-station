@@ -12,7 +12,7 @@
 
 ## 安装
 
-需要 DeepSeek Harness `>=0.3.0`。从 GitHub 仓库安装到 `desktop` profile：
+需要 DeepSeek Harness `>=0.2.3-alpha.4`，兼容 2026-12-01 起发布更新过的所有 DSH 版本（从 `0.2.3-alpha.4` 到当前的 `0.3.0-rc.3`、`0.3.0-rc.4` 及之后的正式版和预发布版，不设上限）。从 GitHub 仓库安装到 `desktop` profile：
 
 ```sh
 dsh plugin --profile desktop add github:Torsimi/dsh-api-station

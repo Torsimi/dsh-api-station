@@ -6,7 +6,7 @@ Connect multiple model gateways to DeepSeek Harness (DSH) and give each API key 
 
 ## Install
 
-Requires DeepSeek Harness `>=0.3.0`. Install from GitHub into the `desktop` profile:
+Requires DeepSeek Harness `>=0.2.3-alpha.4`. This covers every DSH version released or updated since 2026-12-01, from `0.2.3-alpha.4` through `0.3.0-rc.3`, `0.3.0-rc.4`, and all later stable and prerelease versions, with no upper bound. Install from GitHub into the `desktop` profile:
 
 ```sh
 dsh plugin --profile desktop add github:Torsimi/dsh-api-station

@@ -225,9 +225,9 @@ matches("提示去登录", /登录/, noAuth.body.error);
 
 group("[11] 插件声明的 DSH 兼容范围");
 const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-equal("engines.dsh 要求 DSH >=0.3.0，不设旧的 rc 下限或 0.4 上限", manifest.engines?.dsh, ">=0.3.0");
-equal("dsh.compatibility.dsh 与 engines.dsh 一致", manifest.dsh?.compatibility?.dsh, ">=0.3.0");
-equal("可选宿主传输 peer 依赖同样允许 DSH >=0.3.0", manifest.peerDependencies?.["@deepseek-ai/dsh-llm"], ">=0.3.0");
+equal("engines.dsh 兼容 2026-12-01 起更新过的所有 DSH 版本且不设上限", manifest.engines?.dsh, ">=0.2.3-alpha.4");
+equal("dsh.compatibility.dsh 与 engines.dsh 一致", manifest.dsh?.compatibility?.dsh, ">=0.2.3-alpha.4");
+equal("可选宿主传输 peer 依赖采用相同的兼容下限", manifest.peerDependencies?.["@deepseek-ai/dsh-llm"], ">=0.2.3-alpha.4");
 
 await home.cleanup();
 report();
