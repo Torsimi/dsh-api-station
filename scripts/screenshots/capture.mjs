@@ -34,7 +34,7 @@ const cdp = arg("--cdp", "");
 const outDir = arg("--out", join(root, "assets", "screenshots"));
 const width = Number(arg("--width", "564"));
 
-const PAGES = ["panel-models", "panel-account", "panel-usage", "panel-recharge", "panel-diagnose"];
+const PAGES = ["panel-account", "panel-models", "panel-usage", "panel-recharge", "panel-diagnose"];
 
 mkdirSync(outDir, { recursive: true });
 
