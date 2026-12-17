@@ -1,6 +1,6 @@
 {
   "name": "dsh-apis",
-  "version": "0.3.27-torsimi.1",
+  "version": "0.3.27-torsimi.2",
   "description": "多协议 AI 网关：多站点、密钥分组、图片输入、人民币余额及用量。原作者 pscly，Torsimi 与 AI 非官方修改版。",
   "type": "module",
   "license": "GPL-3.0-only",
@@ -27,7 +27,7 @@
     "screenshots.json"
   ],
   "engines": {
-    "node": ">=22",
+    "node": ">=22.19.0",
     "dsh": ">=0.2.2-rc.1 <0.3.0"
   },
   "dsh": {
@@ -62,7 +62,8 @@
   },
   "dependencies": {
     "@dsh-ai-providers/core": "0.7.0",
-    "@dsh-ai-providers/openai-compatible": "0.7.0"
+    "@dsh-ai-providers/openai-compatible": "0.7.0",
+    "@earendil-works/pi-ai": "1.9.0"
   },
   "devDependencies": {
     "react": "^18.3.1",

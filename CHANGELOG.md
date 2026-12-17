@@ -1,5 +1,20 @@
 # 变更记录
 
+## 0.3.27-torsimi.2 · 2026-12-17
+
+基于 0.3.27-torsimi.1 的本地更新。
+
+- 密钥分组新增「API 协议」下拉框：OpenAI Chat Completions、OpenAI Responses、Anthropic Messages、Gemini API，默认「自动（按模型）」。
+- 自动模式的模型族默认协议：Claude → Anthropic Messages，Gemini → Gemini API，其他模型 → OpenAI Responses。保存后下一次请求生效，可随时切换或恢复自动。
+- 传输层继续用原有 OpenAI Chat Completions 适配器处理显式 Chat 选择；Responses、Anthropic Messages、Gemini API 由 `@earendil-works/pi-ai` 传输并转换流式文本、推理、工具调用、用量与错误重试。
+- 模型目录不再过滤仅声明 `anthropic` / `gemini` / `openai-response` 端点的对话模型。
+- 按各厂商 API（2026-12-17 核对）重写内置推理档位与默认档：Claude Fable/Mythos 5、Opus 4.5–5.5、Sonnet 4.6–5.5、Haiku 5.5 分型号列出 low/medium/high/xhigh/max 的真实子集；GPT-5 / 5.1 / 5.2 / 5.3 / 5.4 / 5.5 / 5.6 / GPT-6 与 Pro/Codex 分支按型号列出；DeepSeek V4 为 low/high/max（默认 high）；Kimi K3 为 low/high/max（默认 max）；Gemini 3.x / 4 按型号列出 minimal–xhigh。只有纯预算或思考开关的旧模型不再虚构等级。
+- 新增原生协议的适配器集成测试与各模型族档位断言。
+- 修复 Sub2API 站点掉登录：邮箱登录现在同时保存 `refresh_token` 与 `expires_in`；访问令牌临近到期或 API 返回 401 时自动调用 `/api/v1/auth/refresh`，并把站点轮换后的新刷新令牌持久化；退出登录在访问令牌过期时会先续期，再用轮换后的刷新令牌吊销会话。
+- Sub2API 控制面从最小占位实现扩展为完整网关客户端：余额、累计实际消耗、请求数、站点公开设置、模型广场定价、可用分组与账号专属倍率、可用渠道模型、云端密钥列表/详情/新建/改分组/删除、请求日志、用量趋势、支付配置、兑换码与推广码、忘记/重置密码。
+- Sub2API 站点登录后同步站点资料与可用分组；密钥分组选项直接采用站点分组 ID，支持在插件内创建并发布密钥、修改真实分组及按需取回完整密钥。
+- 新增 Sub2API 自动化测试，覆盖令牌轮换与并发会话持久化、登录续期、网关全生命周期、用量/充值/兑换及错误分支。
+
 ## 0.3.27-torsimi.1 · 2026-12-16
 
 基于 pscly/dsh-api 0.3.27（68dcfb6）的非官方修改版，维护者 Torsimi，AI 辅助开发。原许可证 GPL-3.0-only。

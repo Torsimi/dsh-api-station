@@ -199,7 +199,7 @@ group("[3] 每把密钥对应可独立配置的模型组");
   await createKey(w, siteB.id, { name: "dsh" });
   let st = (await w.call("/api/dshapi/status")).body.data;
   const viewA = st.sites.find((site) => site.id === "default").keys[0];
-  equal("站点卡片携带完整可用模型列表，供模型组编辑器勾选", { available: viewA.available.length, selected: viewA.models.length, count: viewA.availableCount }, { available: 6, selected: 6, count: 6 });
+  equal("站点卡片携带完整可用模型列表，供模型组编辑器勾选", { available: viewA.available.length, selected: viewA.models.length, count: viewA.availableCount }, { available: 7, selected: 7, count: 7 });
   const keyA = st.keys.find((key) => key.siteId === "default");
   const keyB = st.keys.find((key) => key.siteId === siteB.id);
   const providerB = st.providers.find((provider) => provider.keyId === keyB.id).providerId;
@@ -208,7 +208,7 @@ group("[3] 每把密钥对应可独立配置的模型组");
   equal("只保留所选模型", w.hub.providers().find((provider) => provider.keyId === keyA.id).models.map((model) => model.id), ["cheap-chat", "reasoner"]);
   equal("改后的名称直接进入注册信息", w.hub.providerInfo("newapi"), { id: "newapi", name: "甲站 · 轻量组" });
   equal("甲的 listModels 只广告本密钥的组", w.hub.listModels("newapi").map((model) => [model.provider, model.id]), [["newapi", "cheap-chat"], ["newapi", "reasoner"]]);
-  equal("乙的模型组不受影响", w.hub.providers().find((provider) => provider.providerId === providerB).models.length, 6);
+  equal("乙的模型组不受影响", w.hub.providers().find((provider) => provider.providerId === providerB).models.length, 7);
   const onlySeer = await w.call("/api/dshapi/keys/config", { method: "POST", body: { id: keyB.id, models: ["seer"] } });
   equal("乙只选识图模型", onlySeer.status, 200);
   equal("两个提供商同时存在且各自模型不同", w.hub.providers().map((provider) => [provider.providerId, provider.models.map((m) => m.id)]), [["newapi", ["cheap-chat", "reasoner"]], [providerB, ["seer"]]]);
@@ -240,11 +240,19 @@ group("[3b] 内置识别常见大模型的默认推理档位");
 {
   const ids = (model) => detectReasoning(model).levels.map((level) => level.id);
   equal("GPT-6 系列识别五档（含真实站点的 gpt-6-astra / gpt-6.2-sol）", [ids("gpt-6-astra"), ids("gpt-6.2-sol"), ids("GPT-6.3-Astra")], [["low", "medium", "high", "xhigh", "max"], ["low", "medium", "high", "xhigh", "max"], ["low", "medium", "high", "xhigh", "max"]]);
-  equal("GPT-5 系列识别四档", ids("gpt-5.2-chat"), ["minimal", "low", "medium", "high"]);
+  equal("GPT-5 初代识别四档；GPT-5.2 chat 别名没有推理档位", [ids("gpt-5"), ids("gpt-5.2-chat")], [["minimal", "low", "medium", "high"], []]);
   equal("OpenAI o 系列识别三档", ids("o3-mini"), ["low", "medium", "high"]);
-  equal("DeepSeek V4 / R1 / Reasoner 识别三档", [ids("DeepSeek-V4.1-Flash"), ids("deepseek-r1"), ids("deepseek-reasoner")], [["low", "medium", "high"], ["low", "medium", "high"], ["low", "medium", "high"]]);
-  equal("Claude 推理模型识别四档", ids("claude-sonnet-5"), ["low", "medium", "high", "max"]);
-  equal("Gemini / Qwen / Grok / Kimi / MiniMax / GLM 从名称识别", [ids("gemini-2.5-pro"), ids("qwen3.8-flash"), ids("grok-4.7"), ids("kimi-k3-pro"), ids("minimax-m3"), ids("glm-5.3")].map((list) => list.join(",")), Array(6).fill("low,medium,high"));
+  equal("GPT-5.1/5.2/5.3/5.4/5.5/5.6 各代档位不同", [ids("gpt-5.1"), ids("gpt-5.2"), ids("gpt-5.3-codex"), ids("gpt-5.4"), ids("gpt-5.5"), ids("gpt-5.6-sol")], [["low", "medium", "high"], ["low", "medium", "high", "xhigh"], ["low", "medium", "high", "xhigh"], ["low", "medium", "high", "xhigh"], ["low", "medium", "high", "xhigh"], ["low", "medium", "high", "xhigh", "max"]]);
+  equal("GPT Pro 只开放自己的子集", [ids("gpt-5-pro"), ids("gpt-5.2-pro"), ids("gpt-5.4-pro"), ids("gpt-5.5-pro")], [["high"], ["medium", "high", "xhigh"], ["medium", "high", "xhigh"], ["medium", "high", "xhigh"]]);
+  equal("GPT-5.4/5.2/5.1 默认不思考；5.3/5.5/5.6/6 默认为模型默认档", [detectReasoning("gpt-5.4").defaultOff, detectReasoning("gpt-5.4").defaultEffort, detectReasoning("gpt-5.5").defaultEffort, detectReasoning("gpt-6.1-sol").defaultEffort], [true, undefined, "medium", "medium"]);
+  equal("DeepSeek V4.1 Flash / V4 Pro 使用 low/high/max；无 medium；旧型号没有档位", [ids("DeepSeek-V4.1-Flash"), ids("deepseek-v4-pro"), ids("deepseek-r1"), ids("deepseek-reasoner"), ids("deepseek-chat"), ids("deepseek-v4-flash")], [["low", "high", "max"], ["low", "high", "max"], [], [], [], ["low", "high", "max"]]);
+  equal("Claude 自适应型号的档位随代数不同", [ids("claude-sonnet-4-5"), ids("claude-haiku-4-5"), ids("claude-opus-4-5"), ids("claude-opus-4-6"), ids("claude-sonnet-4-6"), ids("claude-opus-4-7"), ids("claude-opus-4-8"), ids("claude-opus-5"), ids("claude-sonnet-5"), ids("claude-opus-5-5"), ids("claude-haiku-5-5"), ids("claude-fable-5-2")], [[], [], ["low", "medium", "high"], ["low", "medium", "high", "max"], ["low", "medium", "high", "max"], ["low", "medium", "high", "xhigh", "max"], ["low", "medium", "high", "xhigh", "max"], ["low", "medium", "high", "xhigh", "max"], ["low", "medium", "high", "xhigh", "max"], ["low", "medium", "high", "xhigh", "max"], ["low", "medium", "high", "xhigh", "max"], ["low", "medium", "high", "xhigh", "max"]]);
+  equal("Claude 默认档位：Opus 5.5 与 Haiku 5.5 是 medium，其余自适应型号是 high", ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-4-6", "claude-opus-4-7", "claude-fable-5"].map((id) => detectReasoning(id).defaultEffort), ["medium", "high", "medium", "high", "high", "high"]);
+  equal("Kimi K3 是 low/high/max（默认 max），K2.x 没有可选档位", [ids("kimi-k3"), ids("kimi-k3.1-pro-highspeed"), ids("kimi-k2.7-code"), ids("kimi-k2-thinking"), detectReasoning("kimi-k3").defaultEffort], [["low", "high", "max"], ["low", "high", "max"], [], [], "max"]);
+  equal("Gemini 3/4 按型号开放 thinking level", [ids("gemini-4-neon"), ids("gemini-4-carbon"), ids("gemini-3.8-flash"), ids("gemini-3.6-flash"), ids("gemini-3.5-flash-lite"), ids("gemini-3.1-pro-preview"), ids("gemini-3-flash-preview"), ids("gemini-3-pro-preview")], [["low", "medium", "high", "xhigh"], ["low", "medium", "high"], ["low", "medium", "high"], ["minimal", "low", "medium", "high"], ["minimal", "low", "medium", "high"], ["low", "medium", "high"], ["minimal", "low", "medium", "high"], ["low", "high"]]);
+  equal("Gemini 默认等级", ["gemini-4-neon", "gemini-4-carbon", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite", "gemini-3-flash-preview"].map((id) => detectReasoning(id).defaultEffort), ["high", "medium", "high", "minimal", "high"]);
+  equal("Gemini 2.5 仅思考预算，不提供命名档位", [ids("gemini-2.5-pro"), ids("gemini-2.5-flash"), ids("gemini-2.5-flash-lite")], [[], [], []]);
+  equal("Qwen / Grok / MiniMax / GLM 从名称识别三档", [ids("qwen3.8-flash"), ids("grok-4.7"), ids("minimax-m3"), ids("glm-5.3")].map((list) => list.join(",")), Array(4).fill("low,medium,high"));
   equal("站点标记为思考的未知模型回退到三档", detectReasoning("custom-thinker", { tagged: true }).levels.map((level) => level.id), ["low", "medium", "high"]);
   equal("普通非推理模型不会凭空获得档位", [detectReasoning("cheap-chat").supported, detectReasoning("claude-3-haiku").supported], [false, false]);
   equal("普通文本嵌入模型不声明推理", detectReasoning("text-embedding-3-large").supported, false);
@@ -280,7 +288,11 @@ group("[3c] 每个模型可单独覆盖上下文、输出上限、图片输入�
   const resolved = w.hub.resolveModel("newapi", "cheap-chat");
   equal("宿主解析到覆盖后的上下文/输出/模态/推理档位", { ctx: resolved.context.contextWindow, max: resolved.defaultMaxTokens, modalities: resolved.inputModalities, efforts: resolved.reasoning.efforts.map((e) => e.id), defaultEffort: resolved.reasoning.defaultEffort }, { ctx: 200000, max: 64000, modalities: ["text", "image"], efforts: ["low", "high", "max"], defaultEffort: "high" });
 
-  // The selected effort's API value must reach the upstream request body verbatim.
+  // The selected effort's API value must reach the upstream request body verbatim. This check
+  // pins the key to Chat Completions: auto now sends non-Claude/Gemini models through Responses.
+  const pinned = await w.call("/api/dshapi/keys/config", { method: "POST", body: { id: key.id, apiProtocol: "openai-chat" } });
+  equal("密钥可以显式固定为 OpenAI Chat Completions", pinned.status, 200);
+  equal("保存后分组生效的协议是固定的 Chat Completions", pinned.body.data.key?.apiProtocol, "openai-chat");
   const adapter = new NewApiAdapter({ ctx: { get() { return undefined; } }, hub: w.hub, timeoutMs: () => 5000, idleTimeoutMs: () => 3000, transportRetries: () => 0, logger: { info() {}, warn() {} } });
   const originalFetch = globalThis.fetch;
   globalThis.fetch = w.fetchImpl;
@@ -357,7 +369,7 @@ group("[3d] 站点令牌分组：读取站点分组列表、新建时指定、�
   equal("已有令牌可远程修改站点分组", changed.status, 200, JSON.stringify(changed.body));
   equal("站点 PUT 后令牌分组变为 vip 且名称保留", { group: w.fakeA.tokens.find((token) => token.id === first.remoteId).group, name: w.fakeA.tokens.find((token) => token.id === first.remoteId).name }, { group: "vip", name: originalName });
   equal("更新后状态与提供商分组同步", { keyGroup: changed.body.data.state.sites[0].keys.find((key) => key.id === first.id).groupId, providerGroup: changed.body.data.state.providers.find((provider) => provider.keyId === first.id).siteGroup }, { keyGroup: "vip", providerGroup: "vip" });
-  ok("修改分组后自动刷新该密钥可用模型", changed.body.data.key.availableCount === 6);
+  ok("修改分组后自动刷新该密钥可用模型", changed.body.data.key.availableCount === 7);
   const same = await w.call("/api/dshapi/keys/group", { method: "POST", body: { id: first.id, group: "vip" } });
   equal("重复设为同一分组是幂等的", same.status, 200);
   const invalidCreate = await w.call("/api/dshapi/keys/create", { method: "POST", body: { name: "bad-group", group: "no-such-group" } });
@@ -427,7 +439,7 @@ group("[4] 同一站点多把密钥也各自成为独立提供商；第三站点
   equal("新密钥立刻发布为独立提供商", second.body.data.state.providers.map((p) => p.name), ["Relay Example · dsh", "主力工作密钥"]);
   ok("同站点两把 provider id 不同且凭据引用不同", w.hub.providers().length === 2 && w.hub.providers()[0].providerId !== w.hub.providers()[1].providerId && new Set(w.hub.connectionRefs?.() ?? w.hub.connectionsConfig().map((c) => c.apiKeyRef)).size === 2);
   await w.call("/api/dshapi/keys/config", { method: "POST", body: { id: second.body.data.key.id, models: ["seer"] } });
-  equal("同站点的两把密钥可绑定不同模型组", w.hub.providers().map((p) => p.models.map((m) => m.id)), [["cheap-chat", "reasoner", "seer", "half-m", "untagged", "painter"], ["seer"]]);
+  equal("同站点的两把密钥可绑定不同模型组", w.hub.providers().map((p) => p.models.map((m) => m.id)), [["cheap-chat", "reasoner", "seer", "half-m", "untagged", "painter", "native-only"], ["seer"]]);
   ok("同站点两把密钥的明文不同", w.hub.providers().length === 2 && await w.hub.secretForProvider(w.hub.providers()[0].providerId) !== await w.hub.secretForProvider(w.hub.providers()[1].providerId));
 
   const imported = await w.call("/api/dshapi/keys/import", { method: "POST", body: { apiBase: SITE_C, siteName: "独立丙站", key: `sk-${"m".repeat(48)}`, name: "丙站手动密钥", providerName: "丙站专用" } });
@@ -457,7 +469,8 @@ group("[5] 真正同时调用：不同提供商把请求发到各自站点并携
   await createKey(w, siteB.id, { name: "dsh" });
   const state = (await w.call("/api/dshapi/status")).body.data;
   const providerB = state.providers.find((p) => p.siteId === siteB.id).providerId;
-  await w.call("/api/dshapi/keys/config", { method: "POST", body: { id: state.keys.find((k) => k.siteId === siteB.id).id, models: ["cheap-chat"] } });
+  await w.call("/api/dshapi/keys/config", { method: "POST", body: { id: state.keys.find((k) => k.siteId === "default").id, apiProtocol: "openai-chat" } });
+  await w.call("/api/dshapi/keys/config", { method: "POST", body: { id: state.keys.find((k) => k.siteId === siteB.id).id, models: ["cheap-chat"], apiProtocol: "openai-chat" } });
   const adapter = new NewApiAdapter({ ctx: { get() { return undefined; } }, hub: w.hub, timeoutMs: () => 5000, idleTimeoutMs: () => 3000, transportRetries: () => 0, logger: { info() {}, warn() {} } });
   const originalFetch = globalThis.fetch;
   globalThis.fetch = w.fetchImpl;
@@ -702,7 +715,8 @@ group("[11] 对话结束回执：仅记录实际流经网关的会话活动，�
 {
   const w = await world();
   await w.call("/api/dshapi/auth", { method: "POST", body: { username: "user", password: "secret" } });
-  await createKey(w, "default", { name: "dsh" });
+  const {key: receiptKey} = await createKey(w, "default", { name: "dsh" });
+  await w.call("/api/dshapi/keys/config", { method: "POST", body: { id: receiptKey.id, apiProtocol: "openai-chat" } });
   const sessionId = `sess-spend-${Date.now()}`;
   const adapter = new NewApiAdapter({ ctx: { get() { return undefined; } }, hub: w.hub, timeoutMs: () => 5000, idleTimeoutMs: () => 3000, transportRetries: () => 0, logger: { info() {}, warn() {} } });
   const originalFetch = globalThis.fetch;
@@ -808,6 +822,7 @@ group("[11] 对话结束回执：仅记录实际流经网关的会话活动，�
   const w=await world();
   await w.call("/api/dshapi/auth",{method:"POST",body:{username:"user",password:"secret"}});
   const {key}=await createKey(w,"default",{name:"vision"});
+  await w.call("/api/dshapi/keys/config",{method:"POST",body:{id:key.id,apiProtocol:"openai-chat"}});
   const bytes=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=","base64");
   const ref={attachmentId:"vision-test",mediaType:"image/png",width:1,height:1,bytes:bytes.length};
   const reader={async readImageRequest(r,target){

@@ -359,7 +359,7 @@ group("[6] 删除规则：插件创建的删站点令牌；导入/账号已有�
   equal("删除当前且插件创建的密钥成功", { status: deletedActive.status, remoteDeleted: deletedActive.body.data.remoteDeleted, activeChanged: deletedActive.body.data.activeChanged }, { status: 200, remoteDeleted: true, activeChanged: true });
   ok("站点令牌也删了", !fake.tokens.some((token) => token.id === temp.remoteId));
   equal("删除当前项后自动切到剩余可用密钥", activeView(deletedActive.body.data.state).id, dsh.id);
-  equal("切换后目录已按剩余密钥重新同步", { rebuilt: deletedActive.body.data.rebuilt, models: deletedActive.body.data.state.models.models.length }, { rebuilt: true, models: 6 });
+  equal("切换后目录已按剩余密钥重新同步", { rebuilt: deletedActive.body.data.rebuilt, models: deletedActive.body.data.state.models.models.length }, { rebuilt: true, models: 7 });
   equal("切回后 apiKey 恢复为第一把", await parts.session.apiKey(), siteSecret(fake, 1));
 
   fake.tokens.push({ id: 61, name: "site-only", key: "d".repeat(48), group: "", status: 1 });

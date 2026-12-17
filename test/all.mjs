@@ -13,6 +13,8 @@ const FILES = [
   "edges.mjs",
   "keys.mjs",
   "fleet.mjs",
+  "protocols.mjs",
+  "sub2api.mjs",
   "client-load.mjs",
 ];
 

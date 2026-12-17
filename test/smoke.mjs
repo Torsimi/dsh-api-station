@@ -132,7 +132,7 @@ group("[3] 模型目录与价格");
 const count = await catalog.refresh(await session.apiKey());
 equal("模型数量", count, 7);
 const visible = catalog.visible();
-equal("只读模型的模型不进选择器", visible.some((model) => model.id === "native-only"), false);
+equal("仅支持原生 Anthropic 的模型现在也进入选择器", visible.some((model) => model.id === "native-only"), true);
 equal("出图模型仍在目录里", catalog.catalogue().some((model) => model.id === "painter"), true);
 
 const byId = new Map(visible.map((model) => [model.id, model]));
@@ -161,7 +161,7 @@ const state = status.body.data;
 equal("已登录", state.loggedIn, true);
 equal("额度", state.quota, 5_000_000);
 equal("余额显示", formatQuota(5_000_000, state.money).text, "¥10.00");
-equal("模型数", state.models.models.length, 6);
+equal("模型数", state.models.models.length, 7);
 ok("价格已读取", state.models.pricingFetchedAt > 0);
 equal("反馈邮箱来自配置", state.feedbackEmail, "pscay@example.com");
 
@@ -195,7 +195,7 @@ equal("可见列表", hide.body.data.ids, ["cheap-chat", "reasoner"]);
 equal("选择器只剩两个", hide.body.data.state.models.models.length, 2);
 const showAll = await call("/api/dshapi/models/visible", { method: "POST", body: { ids: [] } });
 equal("全选存成空列表", showAll.body.data.ids, []);
-equal("又都回来了", showAll.body.data.state.models.models.length, 6);
+equal("又都回来了", showAll.body.data.state.models.models.length, 7);
 
 const override = await call("/api/dshapi/models/context", { method: "POST", body: { id: "cheap-chat", contextWindow: 32000 } });
 equal("覆盖窗口", override.body.data.overrides["cheap-chat"], 32000);
