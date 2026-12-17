@@ -169,7 +169,7 @@ group("[6] 无障碍约定");
   exported.statusStore.state = STATUS;
   const html = render(React.createElement(exported.Section, { fixtures: { usage: USAGE, topup: TOPUP, diagnose: DIAGNOSE } })).html;
   ok("标签页用 role=tab", html.includes('role="tab"'));
-  ok("标签栏有名字", html.includes('aria-label="dsh-api 面板"'));
+  ok("标签栏有名字", html.includes('aria-label="API管理站面板"'));
   ok("选中的标签页标记 aria-selected", html.includes('aria-selected="true"'));
   ok("每个标签页有 id 与 aria-controls", html.includes('id="dshapi-tab-models"') && html.includes('aria-controls="dshapi-panel-models"'));
   ok("面板用 role=tabpanel 并与标签页互相指认", html.includes('role="tabpanel"') && html.includes('aria-labelledby="dshapi-tab-models"'));
@@ -463,7 +463,7 @@ group("[8i2] 逐模型设置：推理等级、API 参数值、能力与恢复默
   const base = render(React.createElement(exported.FleetModelSettings, { entry: STATUS.keys[0], model, pending: "", onSave() {}, onReset() {}, onCancel() {} }));
   ok("模型参数编辑器渲染成功", base.ok, base.error);
   ok("模型参数保留显示名称、最大输出、输入类型和上下文显示", base.html.includes("模型参数") && base.html.includes('class="da-model-settings-id">gpt-6.2-sol<') && base.html.includes("显示名称") && base.html.includes(">上下文窗口<") && base.html.includes(">最大输出<") && base.html.includes("文本") && base.html.includes("图片") && !base.html.includes("模型 ID："));
-  ok("上下文只读并指向 AI 网关的用量页，唯一数字输入是最大输出", base.html.includes("1,000,000 tokens · 在「AI 网关 → 用量」统一设置") && (base.html.match(/type="number"/g) || []).length === 1 && !base.html.includes('value="1000000"'));
+  ok("上下文只读并指向 API管理站的用量页，唯一数字输入是最大输出", base.html.includes("1,000,000 tokens · 在「API管理站 → 用量」统一设置") && (base.html.match(/type="number"/g) || []).length === 1 && !base.html.includes('value="1000000"'));
   ok("最大输出字段留空只显示默认 128K，不写死覆盖、不附加说明行", !base.html.includes('value="128000"') && base.html.includes('placeholder="默认 128K"') && base.html.includes('title="留空默认 128,000 tokens"') && !base.html.includes("不固定输出上限"));
   ok("新建模型参数时图片输入默认勾选（即使站点目录没标 vision）", /<input[^>]*aria-label="图片输入"[^>]*checked=""/.test(base.html));
   ok("推理区压缩成一行标题：短标签、参数名、内置小标记与开关，不再有两行说明", base.html.includes('class="da-model-reasoning-title"') && base.html.includes('class="da-model-binding" title="GPT-6 系列') && base.html.includes('class="da-effort-origin" title="GPT-6 系列') && base.html.includes('aria-checked="true"') && !base.html.includes("推理等级（reasoning_effort）") && !base.html.includes("内置识别：") && !base.html.includes("该模型默认未识别到推理等级"));
@@ -510,13 +510,13 @@ group("[8k] 账户栏额度按钮：唯一入口、新位置与清晰的状态�
   ok("额度入口渲染成功且只有一个按钮", known.ok && (known.html.match(/<button/g) || []).length === 1, known.error);
   ok("入口文案为 API余额，仍是单行极简栏且无旧图标底座", known.html.includes('class="da-quota-dock"') && known.html.includes('class="da-quota-icon"') && known.html.includes(">API余额<") && !known.html.includes("网关额度") && known.html.includes(">¥16.84<") && known.html.includes('class="da-quota-chevron"') && !known.html.includes("da-quota-copy") && !known.html.includes("da-sidebar") && !known.html.includes("da-pill"));
   ok("新图标是轻量线框钱包，不再是叠层硬币／数据库圆柱", known.ok && known.html.includes("M4.25 7.25") && known.html.includes('viewBox="0 0 24 24"') && known.html.includes('stroke-width="1.8"') && !known.html.includes("<ellipse"), known.html.match(/<svg[^>]*>/)?.[0]);
-  ok("按钮的无障碍名称说明站点范围、余额与用途", known.html.includes('aria-label="打开 AI 网关，查看分组；SVP AI，当前余额 ¥16.84"') && known.html.includes('title="打开 AI 网关，查看分组；SVP AI'));
+  ok("按钮的无障碍名称说明站点范围、余额与用途", known.html.includes('aria-label="打开 API管理站，查看分组；SVP AI，当前余额 ¥16.84"') && known.html.includes('title="打开 API管理站，查看分组；SVP AI'));
   exported.statusStore.state = { loggedIn: false, money: { symbol: "¥" }, showSidebarQuota: true };
   const signedOut = render(React.createElement(exported.SidebarCard));
-  ok("未登录仍保留 API余额 栏与未登录状态，点击去账户连接", signedOut.ok && signedOut.html.includes(">API余额<") && signedOut.html.includes(">未登录<") && signedOut.html.includes("is-muted") && signedOut.html.includes("打开 AI 网关，登录站点账号"));
+  ok("未登录仍保留 API余额 栏与未登录状态，点击去账户连接", signedOut.ok && signedOut.html.includes(">API余额<") && signedOut.html.includes(">未登录<") && signedOut.html.includes("is-muted") && signedOut.html.includes("打开 API管理站，登录站点账号"));
   exported.statusStore.state = { loggedIn: true, quota: null, money: { symbol: "¥", quotaPerUnit: 500000, rate: 1 } };
   const unknown = render(React.createElement(exported.SidebarCard));
-  ok("余额读取失败不冒充零元，仍有面板入口", unknown.ok && unknown.html.includes("暂时无法读取") && unknown.html.includes("is-muted") && !unknown.html.includes("¥0.00") && unknown.html.includes('aria-label="打开 AI 网关，查看分组"'));
+  ok("余额读取失败不冒充零元，仍有面板入口", unknown.ok && unknown.html.includes("暂时无法读取") && unknown.html.includes("is-muted") && !unknown.html.includes("¥0.00") && unknown.html.includes('aria-label="打开 API管理站，查看分组"'));
   exported.statusStore.state = { ...STATUS, showSidebarQuota: false };
   const hidden = render(React.createElement(exported.SidebarCard));
   ok("配置 showSidebarQuota=false 仍可关闭入口", hidden.ok && !hidden.html.includes("<button"));
@@ -649,10 +649,10 @@ group("[8l] 宿主「设置 → 模型」内的网关分组卡：真实数据、
   const second = render(React.createElement(exported.HostGroupCard, { provider: { provider: "dshapi-k-demo00000002" }, defaultExpanded: true }));
   ok("另一把密钥／另一分组显示自己的名称、模型组和站点分组", second.ok && second.html.includes("SVP AI · 深度推理组") && second.html.includes("已选 2 个模型") && second.html.includes('aria-label="站点令牌分组 work"') && second.html.includes('value="vip"'), second.error);
   const missing = render(React.createElement(exported.HostGroupCard, { provider: { provider: "dshapi-k-removed-elsewhere" } }));
-  ok("已删除分组不会在宿主显示旧数据或崩溃", missing.ok && missing.html.includes("这个分组已不在 AI 网关中") && !missing.html.includes("da-fleet-model-list"));
+  ok("已删除分组不会在宿主显示旧数据或崩溃", missing.ok && missing.html.includes("这个分组已不在 API管理站中") && !missing.html.includes("da-fleet-model-list"));
   exported.statusStore.state = { loggedIn: true, quota: null, money: {}, sites: [] };
   const noKeys = render(React.createElement(exported.HostGroupCard, { provider: { provider: "newapi" } }));
-  ok("状态尚未同步完成时安全降级", noKeys.ok && noKeys.html.includes("这个分组已不在 AI 网关中"));
+  ok("状态尚未同步完成时安全降级", noKeys.ok && noKeys.html.includes("这个分组已不在 API管理站中"));
   const source = readFileSync(join(root, "lib", "client.js"), "utf8");
   ok("宿主卡修改走插件的真实 API 并把完整状态写回共享 store", source.includes('function HostGroupCard(props)') && /onSetConfig\(entry\.id, \{ enabled: !\(entry\.enabled === true\) \}\)/.test(source) && /call\("\/keys\/config", \{ method: "POST", body: \{ id, \.\.\.patch \} \}\)/.test(source) && /call\("\/keys\/model-config", \{ method: "POST", body: \{ id, modelId, config \} \}\)/.test(source) && source.includes("statusStore.accept(result.state)") && /expanded \? h\(FleetKeyEditor, \{[\s\S]{0,240}?onSetSiteGroup,[\s\S]{0,80}?onSetModelConfig/.test(source));
   ok("宿主卡以本插件设置命名空间为 key 注册到宿主扩展位", source.includes('ctx.slots.inject("settings.models.provider-card"') && source.includes('{ name: "settings.models.provider-card", key: "llm-dshapi" }') && source.includes("HostGroupCard,"));
@@ -670,7 +670,7 @@ group("[8l] 宿主「设置 → 模型」内的网关分组卡：真实数据、
     return render(React.createElement(exported.UsageTab, { state })).html;
   }
   const loading = pageWithContext(STATUS);
-  ok("统一上下文窗口独立于正在读取的账单，并注明适用范围", loading.indexOf("统一上下文窗口") >= 0 && loading.indexOf("统一上下文窗口") < loading.indexOf("正在读取站点账单") && loading.includes("此设置适用于AI 网关的所有模型"));
+  ok("统一上下文窗口独立于正在读取的账单，并注明适用范围", loading.indexOf("统一上下文窗口") >= 0 && loading.indexOf("统一上下文窗口") < loading.indexOf("正在读取站点账单") && loading.includes("此设置适用于API管理站的所有模型"));
   ok("旧状态默认使用自动，包含全部预设与自定义", loading.includes('<option value="auto" selected="">自动（按模型）') && [128000, 256000, 320000, 512000, 768000, 1050000, "custom"].every(value => loading.includes(`<option value="${value}">`)));
   const configured = pageWithContext({ ...STATUS, contextWindow: null, configuredContextWindow: 450000 });
   ok("自动沿用已有全局配置", configured.includes("当前 · 450,000 tokens") && configured.includes('<option value="auto" selected="">自动（沿用配置 450,000 tokens）'));

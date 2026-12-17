@@ -7,7 +7,7 @@ import { equal, group, ok, report } from "./assert.mjs";
 import { FakeCredentials, FakeGateway, tempHome } from "./fake-world.mjs";
 import { FleetHub } from "../lib/fleet.js";
 import { makeFleetRoutes } from "../lib/fleet-routes.js";
-import { NewApiAdapter } from "../lib/adapter.js";
+import { NewApiAdapter, describeStreamFailure, recentStreams } from "../lib/adapter.js";
 import { resolveConfig } from "../lib/config.js";
 import { API_PROTOCOLS, defaultApiProtocolForModel, normalizeApiProtocol, resolveApiProtocol } from "../lib/protocols.js";
 import { detectReasoning } from "../lib/reasoning.js";
@@ -116,7 +116,9 @@ const adapter = new NewApiAdapter({ ctx: { get() { return undefined; } }, hub, t
 const native = [];
 const originalFetch = globalThis.fetch;
 const sse = (object) => `event: ${object.type}\ndata: ${JSON.stringify(object)}\n\n`;
+let faultReply = null;
 function reply(path, model) {
+  if (faultReply !== null) return faultReply(path, model);
   if (model === "" && path.includes(":streamGenerateContent")) model = /\/models\/([^:]+):/.exec(path)?.[1] ?? "";
   if (path.endsWith("/responses")) {
     const id = "resp_test";
@@ -223,7 +225,130 @@ try {
   await call("/api/dshapi/sites/api-endpoint", { id: "default", baseUrl: "https://direct.example.com/v1", add: true });
   const direct = await collect(provider, "gpt-6.1-sol", undefined, { tools: DSH_TOOLS });
   equal("切换后 Responses 使用所选主机并保留工具转发", [native.at(-1).host, native.at(-1).path, native.at(-1).body.tools.length, textOfChunks(direct)], ["direct.example.com", "/v1/responses", 68, "responses:gpt-6.1-sol"]);
+
+  group("[P4] 正文块完整但缺终止帧：正常收尾，半截流、工具调用和显式失败仍报错");
+  const encoder = new TextEncoder();
+  const socketClosed = () => Object.assign(new Error("terminated: other side closed"), { code: "UND_ERR_SOCKET" });
+  function faultingStream(text, ending) {
+    const bytes = encoder.encode(text);
+    let sent = false;
+    const body = new ReadableStream({
+      pull(controller) {
+        if (!sent) {
+          sent = true;
+          controller.enqueue(bytes);
+        } else if (ending === "eof") {
+          controller.close();
+        } else {
+          controller.error(ending);
+        }
+      },
+    }, { highWaterMark: 0 });
+    return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
+  }
+  function responsesPrefix(text, { closeText = true, toolCall = false } = {}) {
+    const message = { id: "msg_fault", type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] };
+    const events = [
+      { type: "response.created", response: { id: "resp_fault", status: "in_progress", output: [] } },
+      { type: "response.output_item.added", output_index: 0, item: { id: "msg_fault", type: "message", role: "assistant", status: "in_progress", content: [] } },
+      { type: "response.output_text.delta", output_index: 0, content_index: 0, delta: text.slice(0, Math.ceil(text.length / 2)) },
+      { type: "response.output_text.delta", output_index: 0, content_index: 0, delta: text.slice(Math.ceil(text.length / 2)) },
+    ];
+    if (closeText) events.push({ type: "response.output_item.done", output_index: 0, item: message });
+    if (toolCall) {
+      events.push({ type: "response.output_item.added", output_index: 1, item: { id: "fc_half", type: "function_call", call_id: "call_half", name: "read", arguments: "" } });
+      events.push({ type: "response.function_call_arguments.delta", output_index: 1, delta: "{\"path\":" });
+    }
+    return events.map(sse).join("");
+  }
+  function anthropicPrefix(text) {
+    return [
+      sse({ type: "message_start", message: { id: "msg_fault_a", type: "message", role: "assistant", model: "claude-opus-4-6", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 8, output_tokens: 1 } } }),
+      sse({ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } }),
+      sse({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text } }),
+      sse({ type: "content_block_stop", index: 0 }),
+    ].join("");
+  }
+  async function collectSettled(instance, model) {
+    const chunks = [];
+    let error;
+    try {
+      for await (const chunk of instance.stream({ provider, model, sessionId: "protocol-session", signal: AbortSignal.timeout(8000), messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }] })) chunks.push(chunk);
+    } catch (caught) {
+      error = caught;
+    }
+    return { chunks, error };
+  }
+  const recoveredText = "Hi! The whole reply arrived before the relay dropped the connection.";
+  const beforeRecovered = native.length;
+  faultReply = (path) => path.endsWith("/responses") ? faultingStream(responsesPrefix(recoveredText), socketClosed()) : reply(path, "");
+  const recovered = await collectSettled(adapter, "gpt-6.1-sol");
+  equal("Responses 已收齐完整正文却缺 response.completed：不抛错，正文原样保留并补正常 finish",
+    [recovered.error, textOfChunks(recovered.chunks), recovered.chunks.at(-1)?.type, recovered.chunks.at(-1)?.reason?.kind],
+    [undefined, recoveredText, "finish", "stop"]);
+  const recoveredNote = recentStreams().at(-1);
+  equal("只为恢复的流记录一次请求，诊断标记为正常结束且注明缺终止帧恢复",
+    [native.length - beforeRecovered, recoveredNote?.outcome, recoveredNote?.recovered, recoveredNote?.code],
+    [1, "ok", "missing-terminal-frame", undefined]);
+
+  faultReply = (path) => path.endsWith("/responses") ? faultingStream(responsesPrefix("Complete answer, clean EOF before terminal event."), "eof") : reply(path, "");
+  const cleanEof = await collectSettled(adapter, "gpt-6.1-sol");
+  equal("Responses 干净 EOF 但只有块结束、缺终止事件：同样正常收尾",
+    [cleanEof.error, textOfChunks(cleanEof.chunks), cleanEof.chunks.at(-1)?.reason?.kind],
+    [undefined, "Complete answer, clean EOF before terminal event.", "stop"]);
+
+  faultReply = (path) => path.includes("/v1/messages") ? faultingStream(anthropicPrefix("Complete Anthropic answer before socket loss."), socketClosed()) : reply(path, "");
+  const anthropicRecovered = await collectSettled(adapter, "claude-opus-4-6");
+  equal("Anthropic Messages 已收到 content_block_stop 后断流：完整正文正常收尾",
+    [anthropicRecovered.error, textOfChunks(anthropicRecovered.chunks), anthropicRecovered.chunks.at(-1)?.reason?.kind],
+    [undefined, "Complete Anthropic answer before socket loss.", "stop"]);
+
+  faultReply = (path) => path.endsWith("/responses") ? faultingStream(responsesPrefix("only the first half", { closeText: false }), socketClosed()) : reply(path, "");
+  const partial = await collectSettled(adapter, "gpt-6.1-sol");
+  equal("正文块还没结束就断流：仍有错误、没有伪造 finish，已显示的半截内容不重试也不冒充成功",
+    [partial.error instanceof Error, partial.chunks.some((chunk) => chunk.type === "finish"), partial.chunks.some((chunk) => chunk.type === "text-delta")],
+    [true, false, true]);
+  ok("半截流错误指向实际失败的 /responses，不再误报 /chat/completions", /\/responses/.test(partial.error?.message ?? "") && !/\/chat\/completions/.test(partial.error?.message ?? ""), partial.error?.message);
+  ok("非超时的上游断流不再建议调大 streamIdleTimeoutMs，并提示内容可能不完整或换分组", !/streamIdleTimeoutMs/.test(partial.error?.message ?? "") && /上游提前关闭了连接.*(?:重试|换一个分组)/.test(partial.error?.message ?? ""), partial.error?.message);
+
+  const beforeRetryCheck = native.length;
+  const retryingAdapter = new NewApiAdapter({ ctx: { get() { return undefined; } }, hub, timeoutMs: () => 5000, idleTimeoutMs: () => 3000, transportRetries: () => 2, logger });
+  const partialWithRetries = await collectSettled(retryingAdapter, "gpt-6.1-sol");
+  equal("半截流即使配置 retries=2 也不会重放已显示文本", [partialWithRetries.error instanceof Error, native.length - beforeRetryCheck], [true, 1]);
+
+  faultReply = (path) => path.endsWith("/responses") ? faultingStream(responsesPrefix(recoveredText, { toolCall: true }), socketClosed()) : reply(path, "");
+  const unfinishedTool = await collectSettled(adapter, "gpt-6.1-sol");
+  equal("正文完整但还有未结束的工具调用：不补 stop，仍报错交给上层处理",
+    [unfinishedTool.error instanceof Error, unfinishedTool.chunks.some((chunk) => chunk.type === "finish"), unfinishedTool.chunks.some((chunk) => chunk.type === "block-start" && chunk.blockType === "tool-call")],
+    [true, false, true]);
+
+  const failedEvent = sse({ type: "response.failed", response: { id: "resp_fault", status: "failed", error: { code: "server_error", message: "relay rejected the response" } } });
+  faultReply = (path) => path.endsWith("/responses") ? faultingStream(responsesPrefix(recoveredText) + failedEvent, "eof") : reply(path, "");
+  const explicitFailure = await collectSettled(adapter, "gpt-6.1-sol");
+  equal("正文完整但上游显式发 response.failed：不能把明确失败吞成成功",
+    [explicitFailure.error instanceof Error, explicitFailure.chunks.some((chunk) => chunk.type === "finish")],
+    [true, false]);
+  const terminatedByPolicy = sse({ type: "response.failed", response: { id: "resp_fault", status: "failed", error: { code: "policy", message: "terminated by upstream policy" } } });
+  faultReply = (path) => path.endsWith("/responses") ? faultingStream(responsesPrefix(recoveredText) + terminatedByPolicy, "eof") : reply(path, "");
+  const explicitTermination = await collectSettled(adapter, "gpt-6.1-sol");
+  equal("显式失败里即使出现 terminated 字样也不算传输断流，不伪装成成功",
+    [explicitTermination.error instanceof Error, explicitTermination.chunks.some((chunk) => chunk.type === "finish")],
+    [true, false]);
+
+  equal("传输错误说明按实际协议指向对应端点",
+    ["openai-chat", "openai-responses", "anthropic-messages", "gemini"].map((protocol) => {
+      const described = describeStreamFailure(Object.assign(new Error("other side closed"), { code: "TRANSPORT" }), true, 2, protocol);
+      const endpoint = described.message.match(/连接中断（([^，）]+)/)?.[1];
+      return [endpoint, /streamIdleTimeoutMs/.test(described.message)];
+    }),
+    [["/chat/completions", false], ["/responses", false], ["/messages", false], [":streamGenerateContent", false]]);
+  const timedOut = describeStreamFailure(Object.assign(new Error("站点流式响应超时。"), { code: "TIMEOUT" }), true, 0, "openai-responses");
+  equal("只有真正的超时错误才建议调大 streamIdleTimeoutMs，并仍指向实际协议",
+    [timedOut.code, /\/responses/.test(timedOut.message), /streamIdleTimeoutMs/.test(timedOut.message)],
+    ["TRANSPORT", true, true]);
+  faultReply = null;
 } finally {
+  faultReply = null;
   globalThis.fetch = originalFetch;
 }
 

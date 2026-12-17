@@ -1,4 +1,4 @@
-# AI 网关 · dsh-api-station
+# API管理站 · dsh-api-station
 
 **原作者：[pscly](https://github.com/pscly)** · [原项目 dsh-api](https://github.com/pscly/dsh-api)
 
@@ -6,7 +6,7 @@
 
 ## 快速开始
 
-1. 打开「设置 → AI 网关 → 站点与密钥」，添加站点或导入已有 API 密钥。登录不会自动创建密钥。
+1. 打开「设置 → API管理站 → 站点与密钥」，添加站点或导入已有 API 密钥。登录不会自动创建密钥。
 2. 选择 New API、Sub2API 或自动识别。通用 OpenAI 兼容站点请从「导入密钥 → 新站点」接入。
 3. 在「分组」中点「管理模型组」，勾选模型。点「参数」可设置图片输入和推理档位，保存后在对话中选择对应分组。
 

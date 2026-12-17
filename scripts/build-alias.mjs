@@ -77,6 +77,6 @@ try {
 }
 
 const modules = files.filter((entry) => entry.endsWith(".js"));
-runEsbuild([...modules, "--minify-whitespace", "--charset=utf8", "--outbase=.", "--outdir=.", "--allow-overwrite", "--legal-comments=inline"]);
+runEsbuild([...modules, "--minify", "--charset=utf8", "--outbase=.", "--outdir=.", "--allow-overwrite", "--legal-comments=inline"]);
 
 console.log(`已生成 ${name} → ${out}`);

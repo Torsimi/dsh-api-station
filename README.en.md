@@ -1,4 +1,4 @@
-# dsh-api-station
+# API Management Station (dsh-api-station)
 
 [简体中文](README.md)
 
@@ -16,7 +16,7 @@ For a local install, choose the plugin folder under **Plugins → Add plugin**. 
 
 ## Connect a site and start chatting
 
-1. Go to **Settings → AI Gateway → Sites and Keys** (「设置 → AI 网关 → 站点与密钥」), then connect with the credentials you have.
+1. Go to **Settings → API Management Station → Sites and Keys** (「设置 → API管理站 → 站点与密钥」), then connect with the credentials you have.
    - **If you have an API key**, choose **Import Key** (「导入密钥」) and pick an existing site or enter a new site address. For a generic endpoint, select **OpenAI compatible · key only** (「OpenAI 兼容 · 仅密钥」). The plugin uses your key to read the site's model list during import.
    - **If you need account features**, choose **Add Site** (「添加站点」), select New API, Sub2API, or auto-detection, and sign in. To get a key for chat, import an existing key or choose **Create Key** (「新建密钥」) on the site card.
 2. Open **Groups → Manage Model Group** (「分组 → 管理模型组」), enable the group, and select the models you want in chat. You can name the group after its site or purpose. Gateway groups are also available under **Settings → Models** (「设置 → 模型」).

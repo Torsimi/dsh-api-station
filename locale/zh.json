@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "AI 网关 · dsh-api-station",
-    "description": "在「设置 → AI 网关」导入密钥，或登录 New API、Sub2API 站点查看余额和用量。每把密钥可以选择请求协议及对话中可用的模型。对话文字和图片发往所选模型 API 地址。"
+    "title": "API管理站",
+    "description": "在「设置 → API管理站」导入密钥，或登录 New API、Sub2API 站点查看余额和用量。每把密钥可以选择请求协议及对话中可用的模型。对话文字和图片发往所选模型 API 地址。"
   }
 }

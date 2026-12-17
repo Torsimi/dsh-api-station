@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "AI gateway · dsh-api-station",
-    "description": "Under Settings → AI Gateway, import an API key or sign in to a New API or Sub2API site to view its balance and usage. Choose a request protocol and chat models per key. Chat messages and images go to the selected model API address."
+    "title": "API Management Station",
+    "description": "Under Settings → API Management Station, import an API key or sign in to a New API or Sub2API site to view its balance and usage. Choose a request protocol and chat models per key. Chat messages and images go to the selected model API address."
   }
 }

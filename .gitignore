@@ -1,6 +1,4 @@
 node_modules/
-/lib/pi-runtime/
-/tmp-pi-runtime-*/
 *.log
 .DS_Store
 /tmp/
