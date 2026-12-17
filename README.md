@@ -1,12 +1,12 @@
 # API管理站（dsh-api-station）
 
-## 功能
+## 功能[English](README.en.md)
 主要用于在Deepseek Harness中管理自己的多个API中转站站点账号，解决有多个中转站，而每个中转站又有多个密钥还要分组，导致管理混乱的问题，目前主要功能是：兼容New API、Sub2 API协议的中转站、能在插件内同时登陆多个中转站账号进行密钥和分组的管理、支持站点账号切换API端点地址，支持在插件内增删密钥、修改密钥的分组，实时显示中转站余额、选择显示哪个中转站余额或多个余额叠加，用量统计等功能。
 
 ## 项目来源
 
 本项目是 [dsh-api](https://github.com/pscly/dsh-api) 的非官方分支，原作者为 [pscly](https://github.com/pscly)，由 [Torsimi](https://github.com/Torsimi) 扩展。许可证为 [GPL-3.0-only](LICENSE)。
-[English](README.en.md)
+
 
 是完全基于原插件[dsh-api](https://github.com/pscly/dsh-api)的基础上跟AI许愿造出，主要是本人自用+给朋友用，若出现BUG，可自行对AI许愿进行修改，修改成自己要用的样子，这个插件是我的自用插件，只要我还在用dsh，版本更新导致不适用的情况我都会继续跟AI许愿进行更新。
 
