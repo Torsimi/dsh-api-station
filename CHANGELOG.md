@@ -1,5 +1,35 @@
 # 变更记录
 
+## 0.1.0 · 2026-12-17
+
+- 首个面向 DSH Market 的 `dsh-api-station` 版本，整合此前 Torsimi 测试版的多站点、多密钥、站点 API 地址和四种模型协议。
+- 用量页统一设置网关模型的上下文窗口。各模型仍可独立配置最大输出、图片输入和推理档位。
+- 预构建包复用 DSH 自带的模型传输，包含 Host、Web 面板和双语元数据，无需安装期构建。
+
+- 压缩发布版 JavaScript 和面板样式。安装包保留界面、网关运行模块、详情和许可证，开发资料和调试脚本由源码仓库提供。
+- 安装时复用 DSH 提供的模型、配置和传输依赖。
+
+## 0.3.27-torsimi.7 · 2026-12-17
+
+- 四种模型协议均复用 DSH 安装自带的传输模块，保留站点地址、密钥分组和按模型选协议。
+- 「用量」统一管理上下文窗口，支持自动、预设和自定义。逐模型参数页只显示有效窗口，并继续支持设置最大输出。
+
+## 0.3.27-torsimi.6 · 2026-12-17
+
+- 将 OpenAI Responses、Anthropic Messages 和 Gemini 的传输及所需 SDK 打成独立运行文件。生产安装只需 Chat Completions 的依赖和宿主服务。生成文件附带第三方许可证。
+
+## 0.3.27-torsimi.5 · 2026-12-17
+
+- 站点支持选择模型 API 地址，可读取站点公开地址，也可手动添加备用地址。选择按站点记住，并用于模型目录和模型调用。
+- 站点与分组显示 New API 或 Sub2API 等管理平台。以前按 OpenAI 兼容模式导入的站点可以重新识别或手动选择平台，保留已保存的密钥和分组。
+
+## 0.3.27-torsimi.4 · 2026-12-17
+
+基于 0.3.27-torsimi.3 的工具转发修复。
+
+- 修复 OpenAI Responses、Anthropic Messages、Gemini API 原生传输丢失工具定义的缺陷：`toPiContext` 现将 DSH `options.tools` 的 `name`、`description` 与完整 JSON Schema `parameters` 无损转换为 pi-ai `Context.tools`，由 pi-ai 按各协议写成 Responses function tools、Anthropic `input_schema`、Gemini `functionDeclarations`。此前只有显式 OpenAI Chat Completions 路径会发送工具，模型因此只能看到系统提示里的工具说明却没有可调用入口。
+- 新增回归断言：直接校验转换函数；通过真实适配器与本地协议服务校验三种原生协议出站请求均带齐 68 个工具，`read` 的嵌套参数 schema 保持原样，无工具请求不注入空声明。
+
 ## 0.3.27-torsimi.3 · 2026-12-17
 
 基于 0.3.27-torsimi.1 的本地更新。

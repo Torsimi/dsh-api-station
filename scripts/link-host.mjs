@@ -75,7 +75,7 @@ const source = candidates().find(usable);
 if (!source) {
   console.error(
     "找不到 DSH 的包目录。以下任一做法都可以：\n"
-    + "  npm install --no-save --ignore-scripts @deepseek-ai/dsh@0.2.2-rc.5\n"
+    + "  npm install --no-save --ignore-scripts --legacy-peer-deps @deepseek-ai/dsh@0.3.0-rc.3\n"
     + "  npm i -g @deepseek-ai/dsh\n"
     + "  DSH_PACKAGES=/path/to/@deepseek-ai node scripts/link-host.mjs",
   );

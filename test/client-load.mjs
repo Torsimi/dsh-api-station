@@ -48,7 +48,7 @@ try {
  * needed anything else from the host would be documented in `package.json`'s `dsh.client.inject`.
  */
 function loadClient({ storage = new Map() } = {}) {
-  const source = readFileSync(join(root, "lib", "client.js"), "utf8");
+  const source = readFileSync(process.env.DSHAPI_PACKED_CLIENT || join(root, "lib", "client.js"), "utf8");
   let captured;
   const window = {
     __ModuleLoader__: { load: (definition) => { captured = definition; } },
@@ -155,11 +155,12 @@ group("[5] 已登录时摘要显示余额；旧模型市场组件仍可独立渲
   ok("显示余额", section.html.includes("¥16.84"));
   ok("显示账号", section.html.includes("example-user"));
   { const demo=loadClient().exported; demo.statusStore.state=STATUS; ok("默认展示对话分组概览", render(React.createElement(demo.Section)).html?.includes("对话分组")); }
-  const legacy = render(React.createElement(exported.ModelsTab, { state: STATUS, pending: false, onRefreshModels() {}, onSaveVisible() {}, onSavePinned() {}, onSaveContext() {}, onGoRecharge() {} }));
+  const legacy = render(React.createElement(exported.ModelsTab, { state: STATUS, pending: false, onRefreshModels() {}, onSaveVisible() {}, onSavePinned() {}, onGoRecharge() {} }));
   ok("旧模型市场组件仍可渲染", legacy.ok, legacy.error);
   ok("显示价格", legacy.html.includes("¥14.60"));
   ok("显示上下文标签", legacy.html.includes("1M 上下文"));
   ok("显示窗口来源", legacy.html.includes("站点标签"));
+  ok("仅在用量中统一编辑上下文窗口", !legacy.html.includes("改窗口") && legacy.html.includes("在「用量」统一设置上下文窗口"));
 }
 
 group("[6] 无障碍约定");
@@ -173,7 +174,7 @@ group("[6] 无障碍约定");
   ok("每个标签页有 id 与 aria-controls", html.includes('id="dshapi-tab-models"') && html.includes('aria-controls="dshapi-panel-models"'));
   ok("面板用 role=tabpanel 并与标签页互相指认", html.includes('role="tabpanel"') && html.includes('aria-labelledby="dshapi-tab-models"'));
   ok("只有选中的标签页留在 Tab 序列里", html.includes('tabindex="0"') && html.includes('tabindex="-1"'));
-  const legacy = render(React.createElement(exported.ModelsTab, { state: STATUS, pending: false, onRefreshModels() {}, onSaveVisible() {}, onSavePinned() {}, onSaveContext() {}, onGoRecharge() {} })).html;
+  const legacy = render(React.createElement(exported.ModelsTab, { state: STATUS, pending: false, onRefreshModels() {}, onSaveVisible() {}, onSavePinned() {}, onGoRecharge() {} })).html;
   ok("旧模型市场的开关仍有无障碍状态", legacy.includes('role="switch"') && legacy.includes('aria-checked='));
   ok("旧模型市场的搜索框有名字", legacy.includes('aria-label="搜索模型"'));
   const fleetKey = render(React.createElement(exported.FleetKeyCard, { entry: STATUS.sites[0].keys[0], pending: "", revealed: { id: "", value: "" }, revealing: false, confirming: false, expanded: false, onReveal() {}, onCopy() {}, onAskDelete() {}, onCancelDelete() {}, onDelete() {}, onToggleExpand() {}, onSetConfig() {} })).html;
@@ -392,8 +393,18 @@ group("[8i] 多站点网关页：站点、密钥、独立提供商与模型组�
   ok("没有重复信息行、邮件和站点状态", !/da-site-summary|user@example.com|账号已登录|默认站点|仅使用手动密钥/.test(fleetOnly));
   const missing = ["SVP AI", "备用中转"].filter(text=>!fleetOnly.includes(text));
   ok("显示两个站点名称", missing.length === 0, `缺少 ${missing.join(",")}; len=${fleetOnly.length}`);
+  const withEndpoints = render(React.createElement(exported.FleetTab, { pending: "", state: { ...STATUS, sites: [{
+    ...STATUS.sites[0], protocol: "newapi", baseUrl: "https://default.example.test", activeApiBase: "https://direct.example.test",
+    apiEndpoints: [{ baseUrl: "https://default.example.test", label: "默认" }, { baseUrl: "https://direct.example.test", label: "直连" }],
+  }] } })).html;
+  ok("站点卡片列出可选 API 地址和当前线路", withEndpoints.includes("模型 API 地址") && withEndpoints.includes("默认 · https://default.example.test/v1") && withEndpoints.includes("直连 · https://direct.example.test/v1（使用中）"));
+  ok("站点卡片明确显示管理平台并可添加或复制地址", withEndpoints.includes(">New API</span>") && withEndpoints.includes("添加 API 地址") && withEndpoints.includes("复制当前 API 地址"));
   ok("名称、账号、汇率、余额依次显示",/SVP AI<\/strong><span class="da-login-tag is-online"[^>]*>账号：example-user<\/span><button[^>]*>充值汇率[\s\S]*?<\/button><span class="da-site-credit">余额 ¥16.84/.test(html) && !html.includes("da-site-url"));
-  ok("未登录标红且保留登录入口", html.includes('class="da-login-tag is-offline">未登录<') && html.includes("登录站点账号"));
+  ok("仅密钥站点标为未登录并提供平台设置", html.includes('class="da-login-tag is-offline">未登录<') && html.includes("设置站点平台"));
+  const signedOut = render(React.createElement(exported.FleetTab, { pending: "", state: { ...STATUS, sites: [{
+    ...STATUS.sites[1], protocol: "sub2api",
+  }] } })).html;
+  ok("未登录的 Sub2API 站点保留登录入口", signedOut.includes('class="da-login-tag is-offline">未登录<') && signedOut.includes("登录站点账号"));
   ok("三把密钥分别显示独立提供商名", ["SVP AI · 主力文本组", "SVP AI · 深度推理组", "备用站 · 视觉组"].every((name) => html.includes(name)));
   ok("卡片移除多余状态、来源和路由信息", !/已发布|独立分组|插件创建|手动添加|路由 ID|已启用/.test(html.replace(/<[^>]*>/g," ")) && !html.includes("da-provider-meta") && (html.match(/class="da-key-heading"/g)||[]).length===3);
   ok("界面不再使用「提供商」称呼", !html.includes("提供商"));
@@ -451,8 +462,8 @@ group("[8i2] 逐模型设置：推理等级、API 参数值、能力与恢复默
   };
   const base = render(React.createElement(exported.FleetModelSettings, { entry: STATUS.keys[0], model, pending: "", onSave() {}, onReset() {}, onCancel() {} }));
   ok("模型参数编辑器渲染成功", base.ok, base.error);
-  ok("模型参数只保留短标签和单行标题，可改名称、上下文、输出、输入类型", base.html.includes("模型参数") && base.html.includes('class="da-model-settings-id">gpt-6.2-sol<') && base.html.includes("显示名称") && base.html.includes(">上下文窗口<") && base.html.includes(">最大输出<") && base.html.includes("文本") && base.html.includes("图片") && !base.html.includes("模型 ID："));
-  ok("上下文字段留空只显示默认 1M，不写死覆盖、不附加说明行", !base.html.includes('value="1000000"') && base.html.includes('placeholder="默认 1M"') && base.html.includes('title="留空默认 1,000,000 tokens"') && !base.html.includes("自动采用站点/模型目录的值"));
+  ok("模型参数保留显示名称、最大输出、输入类型和上下文显示", base.html.includes("模型参数") && base.html.includes('class="da-model-settings-id">gpt-6.2-sol<') && base.html.includes("显示名称") && base.html.includes(">上下文窗口<") && base.html.includes(">最大输出<") && base.html.includes("文本") && base.html.includes("图片") && !base.html.includes("模型 ID："));
+  ok("上下文只读并指向 AI 网关的用量页，唯一数字输入是最大输出", base.html.includes("1,000,000 tokens · 在「AI 网关 → 用量」统一设置") && (base.html.match(/type="number"/g) || []).length === 1 && !base.html.includes('value="1000000"'));
   ok("最大输出字段留空只显示默认 128K，不写死覆盖、不附加说明行", !base.html.includes('value="128000"') && base.html.includes('placeholder="默认 128K"') && base.html.includes('title="留空默认 128,000 tokens"') && !base.html.includes("不固定输出上限"));
   ok("新建模型参数时图片输入默认勾选（即使站点目录没标 vision）", /<input[^>]*aria-label="图片输入"[^>]*checked=""/.test(base.html));
   ok("推理区压缩成一行标题：短标签、参数名、内置小标记与开关，不再有两行说明", base.html.includes('class="da-model-reasoning-title"') && base.html.includes('class="da-model-binding" title="GPT-6 系列') && base.html.includes('class="da-effort-origin" title="GPT-6 系列') && base.html.includes('aria-checked="true"') && !base.html.includes("推理等级（reasoning_effort）") && !base.html.includes("内置识别：") && !base.html.includes("该模型默认未识别到推理等级"));
@@ -462,9 +473,9 @@ group("[8i2] 逐模型设置：推理等级、API 参数值、能力与恢复默
   const customModel = { ...model, id: "cheap-chat", name: "极速对话", contextWindow: 200000, contextSource: "override", maxTokens: 64000, vision: false, reasoningSource: "override", reasoningLevels: [{ id: "low", apiValue: "low" }, { id: "high", apiValue: "custom-high" }], defaultReasoning: "high", reasoningLabel: "自定义推理档位" };
   const custom = render(React.createElement(exported.FleetModelSettings, { entry: STATUS.keys[0], model: customModel, override: { name: "极速对话", contextWindow: 200000, maxTokens: 64000, vision: false }, pending: "", onSave() {}, onReset() {}, onCancel() {} }));
   ok("已自定义模型显示恢复默认和紧凑的自定义 API 参数值", custom.ok && custom.html.includes("恢复内置默认") && custom.html.includes('value="custom-high"') && custom.html.includes("API 参数值") && (custom.html.match(/class=\"da-effort-chip\"/g) || []).length === 2 && !custom.html.includes(">内置<"));
-  ok("用户明确保存过上下文/输出上限或关闭图片时才回填并显示", custom.html.includes('value="200000"') && custom.html.includes('value="64000"') && /<input[^>]*aria-label="图片输入"/.test(custom.html) && !/<input[^>]*aria-label="图片输入"[^>]*checked=""/.test(custom.html));
+  ok("已保存的输出上限和图片设置仍回填，旧上下文覆盖不回填为输入", custom.html.includes("200,000 tokens") && !custom.html.includes('value="200000"') && custom.html.includes('value="64000"') && /<input[^>]*aria-label="图片输入"/.test(custom.html) && !/<input[^>]*aria-label="图片输入"[^>]*checked=""/.test(custom.html));
   const partial = render(React.createElement(exported.FleetModelSettings, { entry: STATUS.keys[0], model: { ...customModel, contextWindow: 1000000, maxTokens: 128000, vision: true }, override: { name: "极速对话" }, pending: "", onSave() {}, onReset() {}, onCancel() {} }));
-  ok("旧覆盖只有名称时两个 token 字段仍留空、图片仍默认勾选", partial.ok && !partial.html.includes('value="1000000"') && !partial.html.includes('value="128000"') && /<input[^>]*aria-label="图片输入"[^>]*checked=""/.test(partial.html));
+  ok("旧覆盖只有名称时输出留空、图片仍默认勾选", partial.ok && !partial.html.includes('value="128000"') && /<input[^>]*aria-label="图片输入"[^>]*checked=""/.test(partial.html));
   ok("未识别推理能力的模型仍保留手动启用入口", render(React.createElement(exported.FleetModelSettings, { entry: STATUS.keys[0], model: { ...model, reasoning: false, reasoningLevels: undefined }, pending: "", onSave() {}, onReset() {}, onCancel() {} })).html.includes('aria-label="启用推理档位 gpt-6.2-sol"'));
 }
 
@@ -480,7 +491,8 @@ group("[8j] 多站点网关的请求接线");
   ok("逐模型参数保存调用 /keys/model-config", /call\("\/keys\/model-config", \{ method: "POST", body: \{ id, modelId, config \} \}/.test(source));
   ok("修改站点令牌分组调用 /keys/group", /call\("\/keys\/group", \{ method: "POST", body: \{ id, group \} \}/.test(source));
   ok("模型设置可编辑推理档位和 API 参数值并带默认档位", /reasoning_effort/.test(source) && /API 参数值/.test(source) && /defaultEffort/.test(source) && /恢复内置默认/.test(source));
-  ok("表单接线：图片默认 true，两项留空不写覆盖并动态提示默认值", source.includes("override?.vision !== undefined ? override.vision === true : true") && source.includes("...(contextWindow === undefined ? {} : { contextWindow })") && source.includes("...(maxTokens === undefined ? {} : { maxTokens })") && source.includes("placeholder: `默认 ${tokens(defaultContext)}`") && source.includes("placeholder: `默认 ${tokens(defaultMax)}`") && !source.includes('placeholder: "留空：由站点决定"'));
+  const modelSettings = source.slice(source.indexOf("function FleetModelSettings("), source.indexOf("const API_PROTOCOL_OPTIONS"));
+  ok("模型参数只提交最大输出，可超过当前上下文并由后端限制应用值", modelSettings.includes("override?.vision !== undefined ? override.vision === true : true") && modelSettings.includes("...(maxTokens === undefined ? {} : { maxTokens })") && modelSettings.includes("placeholder: `默认 ${tokens(defaultMax)}`") && !modelSettings.includes("{ contextWindow }") && !modelSettings.includes("最大输出不能大于上下文"));
   ok("登录表单用最短句子保留不会自动创建密钥的说明", source.includes("h(FxFields,{value:exchange") && !source.includes("不会自动创建 API 密钥；登录后可点「新建密钥」手动创建") && !source.includes("插件会在这个站点创建或复用自己的令牌"));
   ok("登录按钮不再声称同步新建密钥，结果按 needsKey 区分提示", source.includes('"登录并同步账户"') && (source.match(/result\?\.needsKey === true/g) || []).length >= 2 && source.includes("登录成功，未自动创建密钥") && !source.includes('toastStore.push("站点登录成功，令牌与模型组已同步'));
   ok("导入密钥可带站点地址与提供商名", /call\("\/keys\/import", \{ method: "POST", body: input/.test(source));
@@ -652,7 +664,23 @@ group("[8l] 宿主「设置 → 模型」内的网关分组卡：真实数据、
   const page=render(React.createElement(exported.UsageTab,{state:STATUS,usage:USAGE,moneyInfo:STATUS.money}));
   ok("用量区分趋势与本页",page.ok && page.html.includes("近 14 天花费") && page.html.includes("本页所示"));
   ok("请求可展开与筛选",page.ok && page.html.includes("<details") && page.html.includes("搜索本页模型"));
-  ok("仅密钥用户有登录引导",render(React.createElement(exported.UsageTab,{state:{sites:[]}})).html.includes("登录站点后"));
+  ok("仅密钥用户仍可设置统一上下文，账单显示登录引导", pageWithContext({ hasGateway: true, sites: [] }).includes("登录站点后") && pageWithContext({ hasGateway: true, sites: [] }).includes("统一上下文窗口"));
+
+  function pageWithContext(state) {
+    return render(React.createElement(exported.UsageTab, { state })).html;
+  }
+  const loading = pageWithContext(STATUS);
+  ok("统一上下文窗口独立于正在读取的账单，并注明适用范围", loading.indexOf("统一上下文窗口") >= 0 && loading.indexOf("统一上下文窗口") < loading.indexOf("正在读取站点账单") && loading.includes("此设置适用于AI 网关的所有模型"));
+  ok("旧状态默认使用自动，包含全部预设与自定义", loading.includes('<option value="auto" selected="">自动（按模型）') && [128000, 256000, 320000, 512000, 768000, 1050000, "custom"].every(value => loading.includes(`<option value="${value}">`)));
+  const configured = pageWithContext({ ...STATUS, contextWindow: null, configuredContextWindow: 450000 });
+  ok("自动沿用已有全局配置", configured.includes("当前 · 450,000 tokens") && configured.includes('<option value="auto" selected="">自动（沿用配置 450,000 tokens）'));
+  const preset = pageWithContext({ ...STATUS, contextWindow: 1050000, configuredContextWindow: 450000 });
+  ok("保存的预设优先于已有配置，保留自动选项", preset.includes("当前 · 1,050,000 tokens") && preset.includes('<option value="1050000" selected="">1.05M') && preset.includes('<option value="auto">自动（沿用配置 450,000 tokens）'));
+  const custom = pageWithContext({ ...STATUS, contextWindow: 123456 });
+  ok("保存的自定义值回填，输入限制为 1024–10000000 的整数", custom.includes('<option value="custom" selected="">自定义') && /<input[^>]*type="number"[^>]*min="1024"[^>]*max="10000000"[^>]*step="1"[^>]*value="123456"/.test(custom));
+  const source = readFileSync(join(root, "lib", "client.js"), "utf8");
+  const setting = source.slice(source.indexOf("function ModelContextWindowSetting("), source.indexOf("function UsageTab("));
+  ok("保存发送全局数字或 null，校验范围并采用返回的新状态", setting.includes('selection === "auto" ? null : Number(') && setting.includes("!Number.isInteger(next) || next < MIN_CONTEXT_WINDOW || next > MAX_CONTEXT_WINDOW") && setting.includes('call("/models/context-window", { method: "POST", body: { contextWindow: next } })') && setting.includes("statusStore.accept(result.state)"));
 }
 
 {

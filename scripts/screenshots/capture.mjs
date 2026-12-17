@@ -60,9 +60,7 @@ for (const name of PAGES) {
     continue;
   }
   const file = join(outDir, `${name.replace(/^panel-/, "")}.png`);
-  // A full-page screenshot of the frame keeps long lists (36 models) intact; the panel itself is the
-  // document body, so there is nothing else in the image.
-  await page.screenshot({ path: file, fullPage: true });
+  await target.screenshot({ path: file });
   console.log(`${file} ${Math.round(box.width)}x${Math.round(box.height)}`);
   await page.close();
 }

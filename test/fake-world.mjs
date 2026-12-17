@@ -126,9 +126,7 @@ export class FakeGateway {
   async fetch(rawUrl, init = {}) {
     const url = new URL(String(rawUrl));
     const method = (init.method ?? "GET").toUpperCase();
-    const headers = {};
-    const rawHeaders = init.headers ?? {};
-    for (const [key, value] of Object.entries(rawHeaders)) headers[key.toLowerCase()] = String(value);
+    const headers = Object.fromEntries(new Headers(init.headers));
 
     let body;
     if (typeof init.body === "string" && init.body !== "") {
@@ -297,18 +295,9 @@ export class FakeGateway {
 
   _respond(payload, { status = 200, cookies = [] } = {}) {
     this._pendingCookies = cookies;
-    const text = JSON.stringify(payload);
-    return {
-      ok: status >= 200 && status < 300,
-      status,
-      statusText: status === 200 ? "OK" : String(status),
-      headers: {
-        get: (name) => (String(name).toLowerCase() === "content-type" ? "application/json" : null),
-        getSetCookie: () => cookies,
-      },
-      text: async () => text,
-      json: async () => JSON.parse(text),
-    };
+    const headers = new Headers({ "content-type": "application/json" });
+    for (const cookie of cookies) headers.append("set-cookie", cookie);
+    return new Response(JSON.stringify(payload), { status, headers });
   }
 
   _login(body) {
@@ -495,7 +484,6 @@ export class FakeGateway {
    * @param {string} text
    */
   _stream(model, text) {
-    const encoder = new TextEncoder();
     const chunk = (delta, finish) => `data: ${JSON.stringify({
       id: "chatcmpl-fake",
       object: "chat.completion.chunk",
@@ -509,27 +497,7 @@ export class FakeGateway {
       chunk({}, "stop"),
       "data: [DONE]\n\n",
     ].join("");
-    return {
-      ok: true,
-      status: 200,
-      statusText: "OK",
-      headers: {
-        get: (name) => {
-          const key = String(name).toLowerCase();
-          if (key === "content-type") return "text/event-stream";
-          return null;
-        },
-        getSetCookie: () => [],
-      },
-      body: new ReadableStream({
-        start(controller) {
-          controller.enqueue(encoder.encode(body));
-          controller.close();
-        },
-      }),
-      text: async () => body,
-      json: async () => JSON.parse(JSON.stringify({})),
-    };
+    return new Response(body, { headers: { "content-type": "text/event-stream" } });
   }
 
   /** @param {string} path @param {string | undefined} bearer @param {any} [body] */

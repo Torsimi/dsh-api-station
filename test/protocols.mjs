@@ -11,6 +11,7 @@ import { NewApiAdapter } from "../lib/adapter.js";
 import { resolveConfig } from "../lib/config.js";
 import { API_PROTOCOLS, defaultApiProtocolForModel, normalizeApiProtocol, resolveApiProtocol } from "../lib/protocols.js";
 import { detectReasoning } from "../lib/reasoning.js";
+import { toPiContext, toPiTools } from "../lib/pi-transport.js";
 
 const home = await tempHome();
 const SITE = "https://relay-a.example.com";
@@ -19,6 +20,25 @@ const extraModels = [
   { id: "claude-opus-4-6", ratio: 2, completion: 4, cache: 0.1, tags: "对话,思考,工具", endpoints: ["anthropic"] },
   { id: "gemini-3.1-pro-preview", ratio: 2, completion: 4, cache: 0.1, tags: "对话,思考,工具", endpoints: ["gemini"] },
   { id: "claude-haiku-4-5", ratio: 1, completion: 1, cache: 0, tags: "对话,思考", endpoints: ["anthropic"] },
+];
+const READ_SCHEMA = {
+  type: "object",
+  properties: {
+    path: { type: "string", description: "File to read" },
+    offset: { type: "integer" },
+    edits: { type: "array", items: { type: "object", properties: { oldText: { type: "string" }, newText: { type: "string" } }, required: ["oldText", "newText"] } },
+  },
+  required: ["path"],
+  additionalProperties: false,
+};
+// A DSH-sized declaration list: regressions must not truncate or silently drop any of them.
+const DSH_TOOLS = [
+  { name: "read", description: "Read a file from disk", parameters: READ_SCHEMA },
+  ...Array.from({ length: 67 }, (_, index) => ({
+    name: `tool_${index + 2}`,
+    description: `Description ${index + 2}`,
+    parameters: { type: "object", properties: { value: { type: "string" } }, required: ["value"] },
+  })),
 ];
 const fakeA = new FakeGateway({ requireOrigin: false, extraModels });
 const credentials = new FakeCredentials();
@@ -72,6 +92,19 @@ equal("Kimi K3 只有 low/high/max，默认 max；K2.x 只有思考开关", [ids
 equal("Gemini 4 Neon/Hydrogen 到 xhigh，Carbon 与 3.x 按型号区分，2.5 仅预算", [ids("gemini-4-neon"), ids("gemini-4-carbon"), ids("gemini-3.6-flash"), ids("gemini-3.5-flash-lite"), ids("gemini-2.5-pro")], [["low", "medium", "high", "xhigh"], ["low", "medium", "high"], ["minimal", "low", "medium", "high"], ["minimal", "low", "medium", "high"], []]);
 equal("内置默认档位随真实 API：Claude high、GPT-5.5 Pro high、GPT-6 medium、Gemini 3.5 Flash-Lite minimal", [profile("claude-opus-4-6"), profile("claude-opus-5-5"), profile("gpt-5.5-pro"), profile("gpt-6.1-sol"), profile("gemini-3.5-flash-lite")].map((item) => item.defaultEffort), ["high", "medium", "high", "medium", "minimal"]);
 
+group("[P2b] DSH 工具声明无损转换为 pi-ai Context.tools");
+equal("工具名、描述、完整 JSON Schema 保持，无效空名项被忽略",
+  toPiTools([DSH_TOOLS[0], { name: "no_schema", description: "No schema" }, { name: "", description: "ignored" }, null, { name: "bad_schema", parameters: [] }]),
+  [
+    { name: "read", description: "Read a file from disk", parameters: READ_SCHEMA },
+    { name: "no_schema", description: "No schema", parameters: { type: "object", properties: {} } },
+    { name: "bad_schema", description: "", parameters: { type: "object", properties: {} } },
+  ]);
+const unitContext = await toPiContext({ messages: [{ role: "user", content: [{ type: "text", text: "hi" }] }], tools: DSH_TOOLS }, undefined, false);
+equal("toPiContext 把全部 68 个工具带入上下文，嵌套 schema 未被改写", [unitContext.tools?.length, unitContext.tools?.[0], unitContext.tools?.at(-1)?.name], [68, DSH_TOOLS[0], "tool_68"]);
+const noToolsContext = await toPiContext({ messages: [{ role: "user", content: "hi" }] }, undefined, false);
+equal("无工具请求不注入空的工具声明", "tools" in noToolsContext, false);
+
 group("[P3] 真实适配器：auto 路由到原生协议并解析密钥、推理档位与流式事件");
 await hub.ensureReady();
 await call("/api/dshapi/auth", { username: "user", password: "secret" });
@@ -124,19 +157,19 @@ function reply(path, model) {
 function authKey() { return fakeA.tokens[0]?.key ?? ""; }
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(typeof input === "string" || input instanceof URL ? String(input) : input.url);
-  if (url.host !== "relay-a.example.com") return originalFetch(input, init);
+  if (!["relay-a.example.com", "direct.example.com"].includes(url.host)) return originalFetch(input, init);
   const raw = typeof init.body === "string" ? init.body : "";
   const body = raw === "" ? undefined : JSON.parse(raw);
   const protocolRequest = typeof raw === "string" && raw !== "" && !(init.body instanceof URLSearchParams) && (url.pathname.endsWith("/responses") || url.pathname.includes("/messages") || url.pathname.includes(":streamGenerateContent"));
   if (protocolRequest) {
-    native.push({ path: url.pathname + url.search, headers: new Headers(init.headers), body });
+    native.push({ host: url.host, path: url.pathname + url.search, headers: new Headers(init.headers), body });
     return reply(url.pathname + url.search, String(body?.model ?? ""), body);
   }
   return fetchImpl(String(url.href), init);
 };
-async function collect(provider, model, reasoningEffort) {
+async function collect(provider, model, reasoningEffort, extra = {}) {
   const chunks = [];
-  for await (const chunk of adapter.stream({ provider, model, sessionId: "protocol-session", signal: AbortSignal.timeout(8000), messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }], ...(reasoningEffort === undefined ? {} : { reasoningEffort }) })) chunks.push(chunk);
+  for await (const chunk of adapter.stream({ provider, model, sessionId: "protocol-session", signal: AbortSignal.timeout(8000), messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }], ...(reasoningEffort === undefined ? {} : { reasoningEffort }), ...extra })) chunks.push(chunk);
   return chunks;
 }
 const textOfChunks = (chunks) => chunks.filter((chunk) => chunk.type === "text-delta").map((chunk) => chunk.text).join("");
@@ -150,14 +183,30 @@ try {
   equal("显式 low 档会随 Anthropic 请求发送", [native.at(-1).body.output_config.effort, textOfChunks(lowChunks)], ["low", "anthropic:claude-opus-4-6"]);
   const gemini = await collect(provider, "gemini-3.1-pro-preview");
   equal("auto + Gemini 走原生 Gemini API，默认 high 对应枚举大写 HIGH，思考与文本块均到达 DSH", { path: native.at(-1).path, level: native.at(-1).body.generationConfig?.thinkingConfig?.thinkingLevel, headerKey: native.at(-1).headers.get("x-goog-api-key") !== null, reasoning: gemini.filter((chunk) => chunk.type === "reasoning-delta").map((chunk) => chunk.text).join(""), text: textOfChunks(gemini), finish: gemini.at(-1)?.reason.kind }, { path: "/v1beta/models/gemini-3.1-pro-preview:streamGenerateContent?alt=sse", level: "HIGH", headerKey: true, reasoning: "thinking", text: "gemini:gemini-3.1-pro-preview", finish: "stop" });
+  const withTools = await collect(provider, "gpt-6.1-sol", undefined, { tools: DSH_TOOLS });
+  const gptTools = native.at(-1).body.tools;
+  equal("Responses 请求带齐全部 68 个工具定义（含 read 的完整嵌套 JSON Schema）", [gptTools?.length, gptTools?.[0]?.type, gptTools?.[0]?.name, gptTools?.[0]?.description, gptTools?.[0]?.parameters, gptTools?.at(-1)?.name], [68, "function", "read", "Read a file from disk", READ_SCHEMA, "tool_68"]);
+  ok("Responses 工具保留原 schema，未擅自启用严格模式改写它", gptTools?.[0]?.strict !== true && gptTools?.[0]?.parameters?.additionalProperties === false);
+  equal("Responses 带工具时仍正常收齐流式结果", textOfChunks(withTools), "responses:gpt-6.1-sol");
+
+  await collect(provider, "claude-opus-4-6", undefined, { tools: DSH_TOOLS });
+  const anthropicTools = native.at(-1).body.tools;
+  equal("Anthropic Messages 请求带齐全部工具，read 以完整 input_schema 发送", [anthropicTools?.length, anthropicTools?.[0]?.name, anthropicTools?.[0]?.description, anthropicTools?.[0]?.input_schema, anthropicTools?.at(-1)?.name], [68, "read", "Read a file from disk", READ_SCHEMA, "tool_68"]);
+
+  await collect(provider, "gemini-3.1-pro-preview", undefined, { tools: DSH_TOOLS });
+  const geminiTools = native.at(-1).body.tools;
+  const declarations = Array.isArray(geminiTools) ? geminiTools.flatMap((entry) => entry.functionDeclarations ?? []) : [];
+  equal("Gemini API 请求以 functionDeclarations 带齐全部工具，read 保留完整参数 schema", [declarations.length, declarations[0]?.name, declarations[0]?.description, declarations[0]?.parametersJsonSchema, declarations.at(-1)?.name], [68, "read", "Read a file from disk", READ_SCHEMA, "tool_68"]);
+
   const claudeHaiku = await collect(provider, "claude-haiku-4-5");
   ok("Claude Haiku 4.5 没有可调档位，仍走 Anthropic 且不伪造 effort", native.at(-1).path === "/v1/messages?beta=true" && native.at(-1).body.output_config === undefined && textOfChunks(claudeHaiku) === "anthropic:claude-haiku-4-5");
 
   const patched = await call("/api/dshapi/keys/config", { id: keyId, apiProtocol: "openai-chat" });
   equal("密钥配置可保存显式的 Chat Completions", [patched.status, hub.providers()[0].apiProtocol], [200, "openai-chat"]);
   const before = native.length;
-  const chat = await collect(provider, "cheap-chat");
-  ok("选择 Chat Completions 后即使模型非 Claude/Gemini 也不再走原生 pi 传输", native.length === before && textOfChunks(chat).length > 0);
+  const chat = await collect(provider, "cheap-chat", undefined, { tools: DSH_TOOLS });
+  const chatRequest = fakeA.lastCall("/v1/chat/completions");
+  ok("宿主 Chat Completions 发送工具声明并正常完成流", native.length === before && textOfChunks(chat).length > 0 && chatRequest.body.tools.length === 68 && chatRequest.body.tools[0].function.name === "read");
   await call("/api/dshapi/keys/config", { id: keyId, apiProtocol: "openai-responses" });
   const forced = await collect(provider, "claude-haiku-4-5");
   equal("显式 Responses 覆盖 Claude 的模型默认协议", [native.at(-1).path, textOfChunks(forced)], ["/v1/responses", "responses:claude-haiku-4-5"]);
@@ -171,6 +220,9 @@ try {
   ok("可恢复 auto 跟随模型默认", hub.providers()[0].apiProtocol === "auto");
   const invalid = await call("/api/dshapi/keys/config", { id: keyId, apiProtocol: "grpc" });
   equal("非法协议被拒绝且不污染已保存值", [invalid.status, invalid.body.code, hub.providers()[0].apiProtocol], [400, "invalid_api_protocol", "auto"]);
+  await call("/api/dshapi/sites/api-endpoint", { id: "default", baseUrl: "https://direct.example.com/v1", add: true });
+  const direct = await collect(provider, "gpt-6.1-sol", undefined, { tools: DSH_TOOLS });
+  equal("切换后 Responses 使用所选主机并保留工具转发", [native.at(-1).host, native.at(-1).path, native.at(-1).body.tools.length, textOfChunks(direct)], ["direct.example.com", "/v1/responses", 68, "responses:gpt-6.1-sol"]);
 } finally {
   globalThis.fetch = originalFetch;
 }

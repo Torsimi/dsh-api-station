@@ -83,8 +83,8 @@ const PAGES = [
   // First run: what a new install actually shows. Worth a fixture of its own — it is the screen
   // users meet before anything else works, and it is where the site address gets set.
   { name: "panel-signin", tab: "account", title: "首次上手", signIn: true },
-  { name: "panel-models", tab: "models", title: "模型市场" },
-  { name: "panel-account", tab: "account", title: "账号与令牌" },
+  { name: "panel-models", tab: "models", title: "模型分组" },
+  { name: "panel-account", tab: "account", title: "站点与密钥" },
   { name: "panel-usage", tab: "usage", title: "用量" },
   { name: "panel-recharge", tab: "recharge", title: "充值" },
   { name: "panel-diagnose", tab: "diagnose", title: "诊断" },
@@ -124,7 +124,7 @@ for (const page of PAGES) {
   const { module, window } = loadClient();
   window.localStorage.setItem("dsh-api:tab", page.tab);
   module.statusStore.state = page.signIn === true
-    ? { ...STATUS, loggedIn: false, expired: false, unconfigured: true, apiBase: "https://api.example.com", hasKey: false, keyMasked: "", quota: null, usedQuota: null, shouldShowSignIn: true }
+    ? { ...STATUS, loggedIn: false, expired: false, unconfigured: true, apiBase: "https://api.example.com", hasGateway: false, hasKey: false, keyMasked: "", quota: null, usedQuota: null, shouldShowSignIn: true, sites: [], keys: [], providers: [] }
     : STATUS;
   module.statusStore.error = "";
 

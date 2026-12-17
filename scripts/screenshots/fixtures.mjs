@@ -174,6 +174,10 @@ export const STATUS = {
   site: { name: "SVP AI", version: "v1.0.0-rc.52", registerEnabled: true },
 };
 for (const site of STATUS.sites) {
+  site.protocol = site.isDefault ? "newapi" : "openai";
+  site.activeApiBase = site.baseUrl;
+  site.apiEndpoints = [{ baseUrl: site.baseUrl, label: "默认地址" }];
+  if (site.isDefault) site.apiEndpoints.push({ baseUrl: "https://relay-alt.example.com", label: "备用地址" });
   const keys = STATUS.keys.filter((key) => key.siteId === site.id);
   site.keys = keys;
   site.published = keys.filter((key) => key.published === true).length;

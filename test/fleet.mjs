@@ -271,9 +271,9 @@ group("[3c] 每个模型可单独覆盖上下文、输出上限、图片输入�
   ok("站点未报告最大输出时默认采用 128K，运输层也携带该值", baseCheap.maxTokens === 128000 && baseCheap.maxTokensSource === "default" && w.hub.routesConfig()[0].models.find((m) => m.id === "cheap-chat").maxTokens === 128000);
   const baseResolved = w.hub.resolveModel("newapi", "cheap-chat");
   ok("宿主解析得到默认最大输出 128K，上下文仍用于容量计量", baseResolved.defaultMaxTokens === 128000 && baseResolved.context.contextWindow === baseCheap.contextWindow);
+  await w.hub.setContextWindow(200000);
   const configured = await w.call("/api/dshapi/keys/model-config", { method: "POST", body: { id: key.id, modelId: "cheap-chat", config: {
     name: "极速对话（自定义）",
-    contextWindow: 200000,
     maxTokens: 64000,
     vision: true,
     reasoning: { enabled: true, levels: [{ id: "low", apiValue: "low" }, { id: "high", apiValue: "custom-high" }, { id: "max", apiValue: "max" }], defaultEffort: "high" },
@@ -322,13 +322,14 @@ group("[3c] 每个模型可单独覆盖上下文、输出上限、图片输入�
   ok("关闭后不再声明推理档位", offReasoner.reasoning === false && offReasoner.reasoningLevels === undefined && !("reasoningLevels" in w.hub.routesConfig()[0].models.find((m) => m.id === "reasoner")));
   const resetReasoner = await w.call("/api/dshapi/keys/model-config", { method: "POST", body: { id: key.id, modelId: "reasoner", config: null } });
   equal("恢复默认后重新采用内置识别", { status: resetReasoner.status, reasoning: w.hub.providers()[0].models.find((m) => m.id === "reasoner").reasoning, levels: w.hub.providers()[0].models.find((m) => m.id === "reasoner").reasoningLevels.map((l) => l.id) }, { status: 200, reasoning: true, levels: ["low", "medium", "high"] });
+  await w.hub.setContextWindow(null);
   const resetCheap = await w.call("/api/dshapi/keys/model-config", { method: "POST", body: { id: key.id, modelId: "cheap-chat", config: null } });
   const restored = resetCheap.body.data.state.sites[0].keys[0];
   cheap = w.hub.providers()[0].models.find((m) => m.id === "cheap-chat");
   ok("恢复默认清掉覆盖与自定义档位", resetCheap.status === 200 && Object.keys(restored.overrides).length === 0 && cheap.name === baseCheap.name && cheap.contextWindow === baseCheap.contextWindow && cheap.maxTokens === baseCheap.maxTokens && cheap.reasoning === false);
 
   // The form sends blank strings/null for untouched token limits and enables image input by default.
-  const autoSaved = await w.call("/api/dshapi/keys/model-config", { method: "POST", body: { id: key.id, modelId: "cheap-chat", config: { name: "cheap-chat", contextWindow: "", maxTokens: "", vision: true, reasoning: { enabled: false } } } });
+  const autoSaved = await w.call("/api/dshapi/keys/model-config", { method: "POST", body: { id: key.id, modelId: "cheap-chat", config: { name: "cheap-chat", maxTokens: "", vision: true, reasoning: { enabled: false } } } });
   equal("留空上下文与最大输出可正常保存，不写入这两个覆盖值", { status: autoSaved.status, override: autoSaved.body.data.key.overrides["cheap-chat"] }, { status: 200, override: { vision: true } });
   cheap = w.hub.providers()[0].models.find((m) => m.id === "cheap-chat");
   const autoRoute = w.hub.routesConfig()[0].models.find((m) => m.id === "cheap-chat");
@@ -341,13 +342,15 @@ group("[3c] 每个模型可单独覆盖上下文、输出上限、图片输入�
     equal("最大输出留空时请求体仍发送默认 max_tokens=128000，而不是交给站点不设上限", { max_tokens: autoBody.max_tokens, hasMaxCompletion: Object.prototype.hasOwnProperty.call(autoBody, "max_completion_tokens") }, { max_tokens: 128000, hasMaxCompletion: false });
     ok("上下文留空不会写进覆盖或请求体", !("contextWindow" in autoSaved.body.data.key.overrides["cheap-chat"]) && !("context_window" in autoBody));
   } finally { globalThis.fetch = originalFetch; }
-  // Explicit context only: max stays blank, so the default 128K remains effective without being pinned.
-  const contextOnly = await w.call("/api/dshapi/keys/model-config", { method: "POST", body: { id: key.id, modelId: "cheap-chat", config: { contextWindow: 256000, maxTokens: "", vision: true, reasoning: { enabled: false } } } });
-  equal("只填上下文时只覆盖上下文，留空的最大输出继续使用默认 128K 且不写入覆盖", { contextWindow: w.hub.providers()[0].models.find((m) => m.id === "cheap-chat").contextWindow, maxTokens: w.hub.routesConfig()[0].models.find((m) => m.id === "cheap-chat").maxTokens, override: contextOnly.body.data.key.overrides["cheap-chat"] }, { contextWindow: 256000, maxTokens: 128000, override: { contextWindow: 256000, vision: true } });
-  equal("默认输出 128K 与 256K 上下文组合有效", contextOnly.status, 200);
-  const tooSmall = await w.call("/api/dshapi/keys/model-config", { method: "POST", body: { id: key.id, modelId: "cheap-chat", config: { contextWindow: 64000, maxTokens: "", vision: true, reasoning: { enabled: false } } } });
-  equal("上下文小于留空默认最大输出时被拒绝而非发送矛盾的 token 上限", { status: tooSmall.status, code: tooSmall.body.code }, { status: 400, code: "invalid_model_config" });
-  await w.call("/api/dshapi/keys/model-config", { method: "POST", body: { id: key.id, modelId: "cheap-chat", config: null } });
+  const context = (contextWindow) => w.call("/api/dshapi/models/context-window", { method: "POST", body: { contextWindow } });
+  const updated = await context(64000);
+  equal("统一窗口应用到全部模型，实际输出上限跟随较小窗口", [updated.body.data.state.contextWindow, ...w.hub.providers()[0].models.map(m => [m.contextWindow, m.maxTokens])], [64000, ...w.hub.providers()[0].models.map(() => [64000, 64000])]);
+  equal("拒绝非法窗口并保留已保存值", [(await context(512)).body.code, w.hub.contextSettings().contextWindow], ["invalid_context_window", 64000]);
+  const reloaded = new FleetHub({ credentials: () => w.credentials, cfg: w.cfg, profile: () => "fleet-test", fetchImpl: w.fetchImpl });
+  await reloaded.ensureReady();
+  equal("重载保留全局窗口", reloaded.resolveModel("newapi", "cheap-chat").context.contextWindow, 64000);
+  await context(null);
+  equal("恢复自动后重新获得默认输出上限", w.hub.resolveModel("newapi", "cheap-chat").defaultMaxTokens, 128000);
 }
 
 group("[3d] 站点令牌分组：读取站点分组列表、新建时指定、已有令牌远程改分组并验证");
@@ -683,10 +686,9 @@ group("[10] 裸模型 id 的 GPT-6 系列使用真实上下文，避免导入密
   const threshold = Math.min(resolved.context.contextWindow * 0.8, resolved.context.contextWindow - resolved.defaultMaxTokens - 65_536);
   ok("截图中的 75747 tokens 对话低于切换阈值，应直接切换而不进入注定失败的摘要", 75_747 < threshold && threshold === 840_000);
 
-  // An explicit per-model choice always wins, and clearing it returns to the detected capacity.
-  await w.hub.setModelOverride(imported.id, "gpt-6.3-astra", { contextWindow: 400_000 });
-  equal("用户自定义窗口优先于内置识别", [model(w.hub, "gpt-6.3-astra").contextWindow, model(w.hub, "gpt-6.3-astra").contextSource], [400_000, "override"]);
-  await w.hub.setModelOverride(imported.id, "gpt-6.3-astra", null);
+  await w.hub.setContextWindow(320_000);
+  equal("用量页统一窗口覆盖站点及内置识别", [model(w.hub, "gpt-6.3-astra").contextWindow, model(w.hub, "gpt-6.1-sol").contextWindow, model(w.hub, "gpt-6.3-astra").contextSource], [320_000, 320_000, "global"]);
+  await w.hub.setContextWindow(null);
   equal("恢复默认后回到内置 1.05M", [model(w.hub, "gpt-6.3-astra").contextWindow, model(w.hub, "gpt-6.3-astra").contextSource], [1_050_000, "builtin"]);
 
   // Simulate the persisted 0.7/0.8 file that pinned the old generic fallback on this imported key.
@@ -792,6 +794,53 @@ group("[11] 对话结束回执：仅记录实际流经网关的会话活动，�
  equal("独立模型目录",k.models,["model-1"]);
  const again=new FleetHub({credentials:()=>w.credentials,cfg:w.cfg,profile:()=>"fleet-test",fetchImpl:w.fetchImpl});await again.ensureReady();
  equal("旧站点及新协议持久化",again.siteMetadata().map(s=>s.protocol),["newapi","sub2api","openai"]);
+}
+
+group("站点 API 地址与管理平台");
+{
+  const w = await world();
+  const status = w.fakeA._status.bind(w.fakeA);
+  w.fakeA._status = () => {
+    const data = status().data;
+    return { success: true, data: { ...data, api_info: [
+      { url: `${SITE_A}/v1`, description: "控制台地址" },
+      { url: `${SITE_B}/v1/`, description: "直连" },
+      { url: `${SITE_B}/v1`, route: "重复" },
+      { url: "https://user:pass@relay.example.com/v1", route: "无效" },
+      { url: "http://relay.example.com/v1", route: "无效" },
+    ] } };
+  };
+  await w.hub.signIn({ username: "user", password: "secret", fast: true });
+  const { key } = await createKey(w, "default", { name: "existing" });
+  await w.hub.setKeyConfig(key.id, { models: ["cheap-chat"], apiProtocol: "openai-responses" });
+  const initial = (await w.call("/api/dshapi/status")).body.data;
+  equal("地址列表过滤无效项、去重并标明默认地址", initial.sites[0].apiEndpoints, [{ baseUrl: SITE_A, label: "默认" }, { baseUrl: SITE_B, label: "直连" }]);
+  const select = (baseUrl, options = {}) => w.call("/api/dshapi/sites/api-endpoint", { method: "POST", body: { id: "default", baseUrl, ...options } });
+  equal("未登记的地址不能直接切换", (await select(SITE_C)).body.code, "unknown_api_endpoint");
+  equal("不可将含查询参数的网址保存为 API 地址", (await select(`${SITE_C}/v1?key=value`, { add: true })).body.code, "invalid_api_base");
+  const switched = (await select(`${SITE_B}/v1/`)).body.data.state;
+  equal("切换保留站点会话、分组 ID、协议和已选模型", [switched.sites[0].baseUrl, switched.sites[0].activeApiBase, switched.sites[0].loggedIn, switched.providers[0].providerId, switched.providers[0].siteProtocol, switched.providers[0].apiProtocol, switched.providers[0].modelIds], [SITE_A, SITE_B, true, key.providerId, "newapi", "openai-responses", ["cheap-chat"]]);
+  w.fakes[new URL(SITE_B).host] = w.fakeA;
+  const fetch = w.fakeA.fetch.bind(w.fakeA);
+  const calls = [];
+  w.fakeA.fetch = (url, init) => { calls.push(new URL(String(url))); return fetch(url, init); };
+  await w.hub.refreshKey(key.id);
+  equal("模型目录从选中的 API 地址读取", calls.filter((url) => url.pathname === "/v1/models").map((url) => url.origin), [SITE_B]);
+  equal("新增备用地址并选用", (await select(`${SITE_C}/v1`, { add: true, label: "手动备用" })).body.data.state.providers[0].baseUrl, SITE_C);
+  const restart = new FleetHub({ credentials: () => w.credentials, cfg: w.cfg, profile: () => "fleet-test", fetchImpl: w.fetchImpl });
+  await restart.ensureReady();
+  equal("重载后保留手动及曾使用的地址", restart.siteMetadata()[0].apiEndpoints, [{ baseUrl: SITE_A, label: "默认" }, { baseUrl: SITE_B, label: "直连" }, { baseUrl: SITE_C, label: "手动备用" }]);
+  equal("重载后所选地址用于实际连接", restart.connectionsConfig()[0].baseUrl, `${SITE_C}/v1`);
+  equal("切回默认后使用原地址", (await select(`${SITE_A}/v1`)).body.data.state.providers[0].baseUrl, SITE_A);
+}
+{
+  const w = await world();
+  const site = await w.hub.addSite({ baseUrl: SITE_C, protocol: "openai" });
+  const imported = await w.hub.importKey({ siteId: site.id, key: secretFor(w.fakeC, 30), providerName: "直连" });
+  const result = await w.call("/api/dshapi/sites/protocol", { method: "POST", body: { id: site.id, protocol: "auto" } });
+  const provider = result.body.data.state.providers.find((row) => row.keyId === imported.id);
+  equal("已有仅密钥站点可识别为 New API，保留分组 ID", [result.status, result.body.data.protocol, provider.siteProtocol, provider.providerId], [200, "newapi", "newapi", imported.providerId]);
+  equal("既有直连密钥仍可读取", await w.hub.secretForProvider(imported.providerId), secretFor(w.fakeC, 30));
 }
 
 {

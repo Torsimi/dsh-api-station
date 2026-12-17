@@ -15,14 +15,15 @@ const manifest = JSON.parse(await readFile(new URL("../package.json", import.met
 const REQUIRED = [
   ["lib/index.js", "Host 入口"],
   ["lib/client.js", "浏览器面板"],
+  ["lib/pi-transport.js", "宿主模型传输接入"],
   ["lib/gateways/newapi/api.js", "网关实现"],
-  ["lib/gateways/interface.md", "网关接口约定"],
+  ["lib/gateways/sub2api/api.js", "Sub2API 网关实现"],
   ["cordis.patch.yml", "bundle 补丁，缺了插件不会加载"],
   ["assets/icon.svg", "插件图标"],
   ["locale/en.json", "英文元数据"],
   ["locale/zh.json", "中文元数据"],
-  ["docs/DETAIL.md", "插件详情页"],
-  ["README.md", "说明"],
+  ["README.md", "中文说明和默认详情"],
+  ["README.en.md", "英文说明"],
   ["LICENSE", "许可证"],
 ];
 
@@ -59,8 +60,9 @@ if (manifest.dsh?.bundle?.patch !== "./cordis.patch.yml") {
   problems.push('dsh.bundle 必须是 {patch: "./cordis.patch.yml"}（写 true 会让安装失败）');
 }
 
-for (const entry of ["@deepseek-ai/dsh-llm", "@deepseek-ai/dsh-credentials"]) {
+for (const entry of ["@deepseek-ai/dsh-llm", "@deepseek-ai/schemastery"]) {
   if (manifest.peerDependencies?.[entry] === undefined) problems.push(`缺 peerDependency ${entry}`);
+  if (manifest.peerDependenciesMeta?.[entry]?.optional !== true) problems.push(`${entry} 由 DSH 提供，安装包不能自动拉取它`);
 }
 
 if (manifest.exports?.["./package.json"] === undefined) {

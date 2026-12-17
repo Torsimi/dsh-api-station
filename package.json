@@ -1,7 +1,7 @@
 {
   "name": "dsh-api-station",
-  "version": "0.3.27-torsimi.3",
-  "description": "多协议 AI 网关：多站点、密钥分组、图片输入、人民币余额及用量。原作者 pscly，Torsimi 与 AI 非官方修改版。",
+  "version": "0.1.0",
+  "description": "为 DeepSeek Harness 接入 New API、Sub2API 和 OpenAI 兼容站点。按密钥配置模型组与请求协议，查看站点余额和用量。",
   "type": "module",
   "license": "GPL-3.0-only",
   "main": "./lib/index.js",
@@ -13,22 +13,19 @@
     "./locale/*.json": "./locale/*.json"
   },
   "files": [
-    "scripts/verify-live.mjs",
-    "lib",
+    "lib/*.js",
+    "!lib/routes.js",
+    "lib/gateways/**/*.js",
     "assets/icon.svg",
     "cordis.patch.yml",
-    "docs",
-    "locale",
-    "CHANGELOG.md",
-    "DEVELOPMENT.md",
+    "locale/*.json",
     "LICENSE",
     "README.en.md",
-    "README.md",
-    "screenshots.json"
+    "README.md"
   ],
   "engines": {
     "node": ">=22.19.0",
-    "dsh": ">=0.2.2-rc.1 <0.3.0"
+    "dsh": ">=0.3.0-rc.3 <0.4.0"
   },
   "dsh": {
     "bundle": {
@@ -42,34 +39,25 @@
       ]
     },
     "compatibility": {
-      "dsh": ">=0.2.2-rc.1 <0.3.0"
+      "dsh": ">=0.3.0-rc.3 <0.4.0"
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": ">=4.1.0 <5.0.0",
-    "@deepseek-ai/dsh-credentials": ">=0.2.2-rc.1 <0.3.0",
-    "@deepseek-ai/dsh-llm": ">=0.2.2-rc.1 <0.3.0",
-    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 <0.3.0",
-    "@deepseek-ai/dsh-web": ">=0.2.2-rc.1 <0.3.0"
+    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.3 <0.4.0",
+    "@deepseek-ai/schemastery": "^3.20.1"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-tools": {
-      "optional": true
-    },
-    "@deepseek-ai/dsh-web": {
-      "optional": true
-    }
-  },
-  "dependencies": {
-    "@dsh-ai-providers/core": "0.7.0",
-    "@dsh-ai-providers/openai-compatible": "0.7.0",
-    "@earendil-works/pi-ai": "1.9.0"
+    "@deepseek-ai/dsh-llm": { "optional": true },
+    "@deepseek-ai/schemastery": { "optional": true }
   },
   "devDependencies": {
+    "@earendil-works/pi-ai": "1.9.0",
+    "esbuild": "0.28.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "scripts": {
+    "build:package": "node scripts/build-alias.mjs --current",
     "test": "node scripts/check-unused.mjs && node test/all.mjs",
     "test:smoke": "node test/smoke.mjs",
     "test:edges": "node test/edges.mjs",
@@ -128,6 +116,5 @@
       "name": "Torsimi",
       "url": "https://github.com/Torsimi"
     }
-  ],
-  "private": true
+  ]
 }

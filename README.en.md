@@ -1,30 +1,66 @@
-# AI 网关 · dsh-api-station
+# dsh-api-station
 
-**原作者：[pscly](https://github.com/pscly)** · [原项目 dsh-api](https://github.com/pscly/dsh-api)
+[简体中文](README.md)
 
-非官方修改版，由 [Torsimi](https://github.com/Torsimi) 跟 AI 许愿修改而来。修改日期：2026-12-17。感谢原作者开源分享。本版遵循 GPL-3.0-only，不提供担保。
+Connect multiple model gateways to DeepSeek Harness (DSH) and give each API key its own model group. You can keep your everyday models and a backup gateway in separate groups, choose which models each group offers, and switch between them in chat. If you sign in to a New API or Sub2API site, you can also view its balance and request charges from the same panel.
 
-## 快速开始
+## Install
 
-1. 打开「设置 → AI 网关 → 站点与密钥」，添加站点或导入已有 API 密钥。登录不会自动创建密钥。
-2. 选择 New API、Sub2API 或自动识别。通用 OpenAI 兼容站点请从「导入密钥 → 新站点」接入。
-3. 在「分组」中点「管理模型组」，勾选模型。点「参数」可设置图片输入和推理档位，保存后在对话中选择对应分组。
+Requires DeepSeek Harness `>=0.3.0-rc.3 <0.4.0`. Install from GitHub into the `desktop` profile:
 
-## 功能说明
+```sh
+dsh plugin --profile desktop add github:Torsimi/dsh-api-station
+```
 
-- **多站点、多密钥**：每把密钥独立选择模型、命名和启停。网关分组也可在 DSH「设置 → 模型」中管理；宿主自定义服务商目录只读展示。
-- **模型参数**：修改显示名称、上下文、最大输出和推理档位映射。缺少站点声明时通用默认值为 1M / 128K，实际以模型能力为准。
-- **图片理解**：开启图片输入后上传图片。仅适用于支持视觉输入的模型和中转渠道，不是图片生成开关。
-- **API余额**：勾选多个站点汇总余额，按实际充值汇率换算人民币。绿色负数是账户余额变化，不是独立结算凭证。
-- **用量**：按站点查看近 14 天趋势、请求费用、输入输出和耗时，支持分页及本页筛选。
-- **充值和诊断**：查看站点支持的充值方式，检查登录、模型目录和请求状态。
+For a local install, choose the plugin folder under **Plugins → Add plugin**. If you have a `.tgz` archive, extract it and select the `package` folder containing `package.json`. The plugin uses the model transports provided by DSH.
 
-## 协议与限制
+## Connect a site and start chatting
 
-New API 功能最完整。Sub2API 现已支持访问令牌自动续期与刷新令牌轮换、余额/消耗/请求数、模型分组与倍率、插件内新建/导入/切换分组/删除密钥、用量趋势与请求日志、兑换码、充值方式查看（在线支付跳转站点购买页）及邀请码。Sub2API 的套餐、订阅与在线支付订单管理仍需到官网操作，模型广场关闭或不支持对应接口时相应展示会降级。通用 OpenAI 兼容模式需支持模型列表和聊天补全，不提供账号余额。第三方站点可能修改接口或需要额外验证。
+1. Go to **Settings → AI Gateway → Sites and Keys** (「设置 → AI 网关 → 站点与密钥」), then connect with the credentials you have.
+   - **If you have an API key**, choose **Import Key** (「导入密钥」) and pick an existing site or enter a new site address. For a generic endpoint, select **OpenAI compatible · key only** (「OpenAI 兼容 · 仅密钥」). The plugin uses your key to read the site's model list during import.
+   - **If you need account features**, choose **Add Site** (「添加站点」), select New API, Sub2API, or auto-detection, and sign in. To get a key for chat, import an existing key or choose **Create Key** (「新建密钥」) on the site card.
+2. Open **Groups → Manage Model Group** (「分组 → 管理模型组」), enable the group, and select the models you want in chat. You can name the group after its site or purpose. Gateway groups are also available under **Settings → Models** (「设置 → 模型」).
+3. Choose the group and model in the chat picker. If your endpoint only serves `/v1/chat/completions`, first set the key's **API Protocol** (「API 协议」) to **OpenAI Chat Completions** in the group editor.
 
-## 使用提醒
+## Switch the model API address for a site
 
-仅使用你有权访问的站点和密钥。对话文字与图片会发送给所选中转站，请勿上传敏感资料。导入的密钥仅从本机移除；删除插件创建的密钥可能同时删除站点令牌。分享时只发送安装包，不要分享个人配置目录。
+On the site card, find **Model API Address** (「模型 API 地址」). Pick an existing address and choose **Switch Address** (「切换地址」), or choose **Add API Address → Save and Use** (「添加 API 地址 → 保存并使用」) to enter a backup. Every key on that site uses the selected address for model discovery and chat requests. Sign-in, balance, and billing continue to use the original site address.
 
-安装时请通过包管理器安装完整依赖，不要仅解压到空目录。
+If you first imported a New API or Sub2API site in key-only mode, use **Set Site Platform** (「设置站点平台」) to identify it, then sign in for account features. Your existing keys and groups remain available.
+
+## Configure a key or model
+
+- **API Protocol** can be set per key to OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, or Gemini API. The default uses Anthropic Messages for model IDs containing `claude`, Gemini API for IDs containing `gemini`, and OpenAI Responses for all other IDs. The selected address must support the chosen protocol.
+- **Site Token Group** (「站点令牌分组」) updates a manageable token on the site and can affect available models, routing, and billing rates. The DSH group name, enabled status, and selected models are saved locally.
+- Open **Parameters** (「参数」) on a model to set its display name, maximum output, image input, and reasoning levels. Image input requires support from both the model and the upstream channel. Chat messages and images go to the selected model API address.
+
+## Set the context window for all gateway models
+
+Open **Usage → Unified Context Window** (「用量 → 统一上下文窗口」), choose a value, and select **Save Context Window** (「保存上下文窗口」). This setting is also available when you connect with only a key.
+
+| Option | How the window is set |
+| --- | --- |
+| Automatic | Uses the plugin's configured window if present. Otherwise, the window is determined per model. |
+| Preset | Choose 128,000, 256,000, 320,000, 512,000, 768,000, or 1,050,000 tokens. |
+| Custom | Enter a whole number between 1,024 and 10,000,000 tokens. |
+
+The setting applies across all sites, keys, and models managed by this gateway. Each model's Parameters panel shows the effective window, which also caps the per-model maximum output. The upstream model still enforces its own capacity.
+
+## Check balances, usage, and request failures
+
+- **Balance** is available per site. Set each site's top-up exchange rate to total the selected balances in CNY.
+- **Usage** shows the last 14 days of spending and paginated request details for signed-in sites. See charges, input and output token counts, and duration. Model search and result filters apply to the current page.
+- **Top-up** (「充值」) lets you redeem a code, view an invitation code, or open the site's checkout when supported. Complete Sub2API payments and manage packages and subscriptions on the site.
+- **Diagnostics** (「诊断」) shows self-checks and recent streaming requests. If a model is missing, use **Refresh Models** (「刷新模型」) on the site card, then check whether the group is enabled and the model is selected.
+
+A key-only connection can serve chat requests. Balance, usage, and top-up require a supported site account. Removing an imported key clears its local entry. Deleting a key that the plugin created can also remove the token from the site.
+
+## Data storage and network requests
+
+The plugin stores site sessions and API keys in the DSH credential store. Site addresses, model groups, and the unified context setting are written to `dshapi-fleet*.json` in the DSH data directory. Top-up exchange rates and balance display preferences are stored in the browser.
+
+Account requests use the original site address. Model discovery and chat use the selected model API address. The site can receive the credentials needed for the request, chat messages, and image attachments. Payments run through the site's own checkout.
+
+## Project and license
+
+This is an unofficial fork of [dsh-api](https://github.com/pscly/dsh-api), originally written by [pscly](https://github.com/pscly) and extended by [Torsimi](https://github.com/Torsimi). Distributed under [GPL-3.0-only](LICENSE).

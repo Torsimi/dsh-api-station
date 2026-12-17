@@ -1,7 +1,6 @@
 {
   "meta": {
-    "title": "AI Gateway · dsh-api-station",
-    "description": "Turns any OpenAI-compatible relay into a native model endpoint for DSH: one site sign-in issues a working token, then models, prices, context windows and capabilities sync, with quota, usage, recharge and link diagnostics in one console.",
-    "detail": "docs/DETAIL.md"
+    "title": "AI gateway · dsh-api-station",
+    "description": "Under Settings → AI Gateway, import an API key or sign in to a New API or Sub2API site to view its balance and usage. Choose a request protocol and chat models per key. Chat messages and images go to the selected model API address."
   }
 }

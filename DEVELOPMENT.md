@@ -9,8 +9,10 @@
 ```sh
 npm install --ignore-scripts --legacy-peer-deps   # 必须是第一步
 node scripts/link-host.mjs        # 再链宿主包（peer 依赖，测试要用）
-npm test                          # 静态检查 + 三个测试文件，全部离线
+npm test                          # 离线测试
 ```
+
+插件在 DSH 0.3.0-rc.3 或兼容的 0.3.x 版本中复用宿主自带的 pi-ai 传输。独立测试使用相同版本的开发依赖。
 
 > 顺序不能反：`npm install` 会把 `node_modules` 里手工建的软链当垃圾清掉，先 link 后 install
 > 等于没 link。CI 也是这个顺序。
@@ -24,11 +26,14 @@ npm test                          # 静态检查 + 三个测试文件，全部�
 dsh plugin --profile <你的 profile> add $PWD
 ```
 
-本地 `link:` 或手工解包 tarball 到 `local-plugins/dsh-api-station` 时，目录里也必须有生产依赖，否则聊天首次加载传输层会报 `Cannot find package '@dsh-ai-providers/openai-compatible'`：
+本地安装需要能解析宿主的 `dsh-llm` 和 `schemastery`。构建发布包时先在空目录生成压缩文件，再打包：
 
 ```sh
-npm install --omit=dev --no-audit --no-fund --ignore-scripts --prefix "$DSH_PROFILE_DIR/local-plugins/dsh-api-station"
+npm run build:package -- .local/release-build
+npm pack ./.local/release-build --pack-destination .local
 ```
+
+源码目录仍可直接链接到 DSH 调试。压缩工具只用于构建，开发文档、调试脚本和测试保留在仓库。
 
 再在那个 profile 的 `cordis.patch.yml` 里填地址：
 

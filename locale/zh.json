@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "AI 网关 · dsh-api-station",
-    "description": "把任意 OpenAI 兼容中转站变成 DSH 的原生模型入口：站点账号登录即自动签发可用令牌，模型、单价、上下文窗口与能力同步到位，额度、用量、充值与链路诊断收在一个控制台里。",
-    "detail": "docs/DETAIL.md"
+    "description": "在「设置 → AI 网关」导入密钥，或登录 New API、Sub2API 站点查看余额和用量。每把密钥可以选择请求协议及对话中可用的模型。对话文字和图片发往所选模型 API 地址。"
   }
 }
