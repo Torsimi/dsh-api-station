@@ -12,7 +12,7 @@ node scripts/link-host.mjs        # 再链宿主包（peer 依赖，测试要用
 npm test                          # 离线测试
 ```
 
-插件在 DSH 0.3.0-rc.3 或兼容的 0.3.x 版本中复用宿主自带的 pi-ai 传输。独立测试使用相同版本的开发依赖。
+插件要求 DSH `>=0.3.0`，运行时复用宿主自带的 pi-ai 传输。本仓库的离线测试固定使用 `@deepseek-ai/dsh@0.3.0-rc.3` 作为开发依赖；这只是测试环境的版本，不是插件对外声明的兼容下限。
 
 > 顺序不能反：`npm install` 会把 `node_modules` 里手工建的软链当垃圾清掉，先 link 后 install
 > 等于没 link。CI 也是这个顺序。

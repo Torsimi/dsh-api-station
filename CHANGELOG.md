@@ -10,6 +10,7 @@
 
 - 压缩发布版 JavaScript 和面板样式。安装包保留界面、网关运行模块、详情和许可证，开发资料和调试脚本由源码仓库提供。
 - 发布包瘦身：对运行时 JavaScript 与面板样式启用完整压缩并移除未使用的 pi-runtime 实验产物。安装包仍为 32 个文件，不包含源码测试、截图、脚本、依赖目录或 source map。
+- DSH 兼容范围改为 `>=0.3.0`：`engines.dsh`、`dsh.compatibility.dsh` 与可选的 `@deepseek-ai/dsh-llm` peer 依赖保持一致，移除 `0.3.0-rc.3` 下限与 `<0.4.0` 上限，同步中英文 README。
 - 安装时复用 DSH 提供的模型、配置和传输依赖。
 
 ## 0.3.27-torsimi.7 · 2026-12-17

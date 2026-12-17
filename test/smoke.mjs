@@ -6,6 +6,7 @@
  * own price table, and every panel route answers the shape the UI reads.
  * @module dsh-api/test/smoke
  */
+import { readFileSync } from "node:fs";
 import { attempt, equal, group, matches, ok, report } from "./assert.mjs";
 import { FakeCredentials, FakeGateway, SITE, tempHome } from "./fake-world.mjs";
 import { NewApiGateway } from "../lib/gateways/newapi/index.js";
@@ -221,6 +222,12 @@ group("[10] 未登录时的错误是句子");
 const noAuth = await call("/api/dshapi/usage");
 equal("未登录返回 400", noAuth.status, 400);
 matches("提示去登录", /登录/, noAuth.body.error);
+
+group("[11] 插件声明的 DSH 兼容范围");
+const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+equal("engines.dsh 要求 DSH >=0.3.0，不设旧的 rc 下限或 0.4 上限", manifest.engines?.dsh, ">=0.3.0");
+equal("dsh.compatibility.dsh 与 engines.dsh 一致", manifest.dsh?.compatibility?.dsh, ">=0.3.0");
+equal("可选宿主传输 peer 依赖同样允许 DSH >=0.3.0", manifest.peerDependencies?.["@deepseek-ai/dsh-llm"], ">=0.3.0");
 
 await home.cleanup();
 report();
