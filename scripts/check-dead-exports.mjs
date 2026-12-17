@@ -27,7 +27,7 @@ for await (const path of glob("test/**/*.mjs")) sources.push(path);
 for await (const path of glob("scripts/**/*.mjs")) sources.push(path);
 
 const texts = new Map();
-for (const path of sources) texts.set(path, await readFile(path, "utf8"));
+for (const path of sources) texts.set(path.replaceAll("\\", "/"), await readFile(path, "utf8"));
 
 const problems = [];
 let checked = 0;
