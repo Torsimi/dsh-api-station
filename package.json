@@ -1,6 +1,6 @@
 {
-  "name": "dsh-apis",
-  "version": "0.3.27-torsimi.2",
+  "name": "dsh-api-station",
+  "version": "0.3.27-torsimi.3",
   "description": "多协议 AI 网关：多站点、密钥分组、图片输入、人民币余额及用量。原作者 pscly，Torsimi 与 AI 非官方修改版。",
   "type": "module",
   "license": "GPL-3.0-only",
@@ -87,6 +87,7 @@
     "lab": "node scripts/lab/run.mjs"
   },
   "keywords": [
+    "dsh-api-station",
     "dsh-api",
     "dsh-apis",
     "dshapi",
@@ -112,11 +113,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pscly/dsh-api.git"
+    "url": "git+https://github.com/Torsimi/dsh-api-station.git"
   },
-  "homepage": "https://github.com/pscly/dsh-api#readme",
+  "homepage": "https://github.com/Torsimi/dsh-api-station#readme",
   "bugs": {
-    "url": "https://github.com/pscly/dsh-api/issues"
+    "url": "https://github.com/Torsimi/dsh-api-station/issues"
   },
   "author": {
     "name": "pscly",

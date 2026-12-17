@@ -1,4 +1,4 @@
-# AI 网关 · dsh-apis
+# AI 网关 · dsh-api-station
 
 **原作者：[pscly](https://github.com/pscly)** · [原项目 dsh-api](https://github.com/pscly/dsh-api)
 

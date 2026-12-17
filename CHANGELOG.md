@@ -1,9 +1,10 @@
 # 变更记录
 
-## 0.3.27-torsimi.2 · 2026-12-17
+## 0.3.27-torsimi.3 · 2026-12-17
 
 基于 0.3.27-torsimi.1 的本地更新。
 
+- 插件更名为 `dsh-api-station`：npm 包名、客户端模块 id、Cordis 补丁条目名、界面标题、文档与仓库元数据统一更新；旧的内部状态文件、设置命名空间、路由前缀与凭据引用保留原名，升级不丢配置和登录会话。安装包文件名随包名变为 `dsh-api-station-0.3.27-torsimi.3.tgz`。
 - 密钥分组新增「API 协议」下拉框：OpenAI Chat Completions、OpenAI Responses、Anthropic Messages、Gemini API，默认「自动（按模型）」。
 - 自动模式的模型族默认协议：Claude → Anthropic Messages，Gemini → Gemini API，其他模型 → OpenAI Responses。保存后下一次请求生效，可随时切换或恢复自动。
 - 传输层继续用原有 OpenAI Chat Completions 适配器处理显式 Chat 选择；Responses、Anthropic Messages、Gemini API 由 `@earendil-works/pi-ai` 传输并转换流式文本、推理、工具调用、用量与错误重试。

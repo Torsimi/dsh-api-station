@@ -83,7 +83,7 @@ function render(element) {
 group("[1] 模块契约");
 {
   const { definition, exported, asked } = loadClient();
-  equal("模块 id 是包名", definition.id, "dsh-apis");
+  equal("模块 id 是包名", definition.id, "dsh-api-station");
   equal("只要了 react", asked, ["react"]);
   ok("导出 apply", typeof exported.apply === "function");
   ok("声明 slots 注入", Array.isArray(exported.inject) && exported.inject.includes("slots"));

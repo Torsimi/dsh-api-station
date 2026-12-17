@@ -24,10 +24,10 @@ npm test                          # 静态检查 + 三个测试文件，全部�
 dsh plugin --profile <你的 profile> add $PWD
 ```
 
-本地 `link:` 或手工解包 tarball 到 `local-plugins/dsh-apis` 时，目录里也必须有生产依赖，否则聊天首次加载传输层会报 `Cannot find package '@dsh-ai-providers/openai-compatible'`：
+本地 `link:` 或手工解包 tarball 到 `local-plugins/dsh-api-station` 时，目录里也必须有生产依赖，否则聊天首次加载传输层会报 `Cannot find package '@dsh-ai-providers/openai-compatible'`：
 
 ```sh
-npm install --omit=dev --no-audit --no-fund --ignore-scripts --prefix "$DSH_PROFILE_DIR/local-plugins/dsh-apis"
+npm install --omit=dev --no-audit --no-fund --ignore-scripts --prefix "$DSH_PROFILE_DIR/local-plugins/dsh-api-station"
 ```
 
 再在那个 profile 的 `cordis.patch.yml` 里填地址：

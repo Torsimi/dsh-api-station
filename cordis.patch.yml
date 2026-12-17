@@ -15,7 +15,7 @@
 #   curl -s -b cookies.txt http://127.0.0.1:PORT/api/dshapi/status | jq .data.apiBase
 - insert:
     - id: llm-dshapi
-      name: "dsh-apis"
+      name: "dsh-api-station"
       config:
         # Replace with the site you actually use; nothing works until this is a real New API
         # deployment (v1.0.0 or newer — the control plane needs the bearer-token login).
