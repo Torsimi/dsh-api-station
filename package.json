@@ -1,0 +1,100 @@
+{
+  "name": "dsh-api-station",
+  "version": "0.1.0",
+  "description": "为 DeepSeek Harness 接入 New API、Sub2API 和 OpenAI 兼容站点。按密钥配置模型组与请求协议，查看站点余额和用量。",
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./icon": "./assets/icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib/*.js",
+    "!lib/routes.js",
+    "lib/gateways/**/*.js",
+    "assets/icon.svg",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "LICENSE",
+    "README.en.md",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    },
+    "compatibility": {
+      "dsh": ">=0.3.0"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-llm": ">=0.3.0",
+    "@deepseek-ai/schemastery": "^3.20.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-llm": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "dsh-api-station",
+    "dsh-api",
+    "dsh-apis",
+    "dshapi",
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "newapi",
+    "new-api",
+    "one-api",
+    "relay",
+    "gateway",
+    "llm",
+    "provider",
+    "openai-compatible",
+    "model-router",
+    "balance",
+    "recharge",
+    "quota"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Torsimi/dsh-api-station.git"
+  },
+  "homepage": "https://github.com/Torsimi/dsh-api-station#readme",
+  "bugs": {
+    "url": "https://github.com/Torsimi/dsh-api-station/issues"
+  },
+  "author": {
+    "name": "pscly",
+    "url": "https://github.com/pscly"
+  },
+  "contributors": [
+    {
+      "name": "Torsimi",
+      "url": "https://github.com/Torsimi"
+    }
+  ]
+}
