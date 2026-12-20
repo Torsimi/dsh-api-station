@@ -14,6 +14,8 @@ dsh plugin --profile desktop add github:Torsimi/dsh-api-station
 
 也可以在「插件 → 添加插件」选择本地插件目录。如果拿到的是 `.tgz`，解压后选择含有 `package.json` 的 `package` 目录。模型请求复用 DSH 自带的传输实现。
 
+> 发版时请把同一份包以两个文件名各附一次：`dsh-api-station-<版本>.tgz` 和 `dsh-api-station.tgz`。插件市场按固定文件名 `dsh-api-station.tgz` 到最新 Release 里取包并判断版本；只传带版本号的那份，已安装的用户就收不到更新提示。
+
 ## 接入站点并开始对话
 
 1. 打开「设置 → API管理站 → 站点与密钥」，按手头的凭据接入。

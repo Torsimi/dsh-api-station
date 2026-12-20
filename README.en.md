@@ -14,6 +14,8 @@ dsh plugin --profile desktop add github:Torsimi/dsh-api-station
 
 For a local install, choose the plugin folder under **Plugins → Add plugin**. If you have a `.tgz` archive, extract it and select the `package` folder containing `package.json`. The plugin uses the model transports provided by DSH.
 
+> When you cut a release, attach the same archive twice: as `dsh-api-station-<version>.tgz` and as `dsh-api-station.tgz`. The plugin market resolves updates by the fixed filename `dsh-api-station.tgz` in the latest release, so a version-only attachment leaves installed users without an update prompt.
+
 ## Connect a site and start chatting
 
 1. Go to **Settings → API Management Station → Sites and Keys** (「设置 → API管理站 → 站点与密钥」), then connect with the credentials you have.
