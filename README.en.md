@@ -20,6 +20,8 @@ For a local install, choose the plugin folder under **Plugins → Add plugin**. 
    - **If you have an API key**, choose **Import Key** (「导入密钥」) and pick an existing site or enter a new site address. For a generic endpoint, select **OpenAI compatible · key only** (「OpenAI 兼容 · 仅密钥」). The plugin uses your key to read the site's model list during import.
    - **If you need account features**, choose **Add Site** (「添加站点」), select New API, Sub2API, or auto-detection, and sign in. To get a key for chat, import an existing key or choose **Create Key** (「新建密钥」) on the site card.
 2. Open **Groups → Manage Model Group** (「分组 → 管理模型组」), enable the group, and select the models you want in chat. You can name the group after its site or purpose. Gateway groups are also available under **Settings → Models** (「设置 → 模型」).
+
+   Group titles are clickable. One click switches the current conversation to that group: the plugin enables it and selects its first available model, so you do not have to go through the model picker.
 3. Choose the group and model in the chat picker. If your endpoint only serves `/v1/chat/completions`, first set the key's **API Protocol** (「API 协议」) to **OpenAI Chat Completions** in the group editor.
 
 ## Switch the model API address for a site
