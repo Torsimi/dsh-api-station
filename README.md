@@ -6,7 +6,7 @@
 
 ## 安装
 
-需要 DeepSeek Harness `>=0.3.0`。从 GitHub 仓库安装到 `desktop` profile：
+需要 DeepSeek Harness `>=0.3.0-rc.1`。从 GitHub 仓库安装到 `desktop` profile：
 
 ```sh
 dsh plugin --profile desktop add github:Torsimi/dsh-api-station
