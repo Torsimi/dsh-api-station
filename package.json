@@ -1,6 +1,6 @@
 {
   "name": "dsh-api-station",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "为 DeepSeek Harness 接入 New API、Sub2API 和 OpenAI 兼容站点。按密钥配置模型组与请求协议，查看站点余额和用量。",
   "type": "module",
   "license": "GPL-3.0-only",

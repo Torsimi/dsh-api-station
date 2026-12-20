@@ -23,7 +23,7 @@ For a local install, choose the plugin folder under **Plugins → Add plugin**. 
    - **If you need account features**, choose **Add Site** (「添加站点」), select New API, Sub2API, or auto-detection, and sign in. To get a key for chat, import an existing key or choose **Create Key** (「新建密钥」) on the site card.
 2. Open **Groups → Manage Model Group** (「分组 → 管理模型组」), enable the group, and select the models you want in chat. You can name the group after its site or purpose. Gateway groups are also available under **Settings → Models** (「设置 → 模型」).
 
-   Group titles are clickable. One click switches the current conversation to that group: the plugin enables it and selects its first available model, so you do not have to go through the model picker.
+   The **site token group** badge next to a group title is clickable: on the **Groups** tab, click it to list the groups offered by the signed-in site account. Picking one moves that key's site token to the new group and re-reads its available models.
 3. Choose the group and model in the chat picker. If your endpoint only serves `/v1/chat/completions`, first set the key's **API Protocol** (「API 协议」) to **OpenAI Chat Completions** in the group editor.
 
 ## Switch the model API address for a site
@@ -35,7 +35,8 @@ If you first imported a New API or Sub2API site in key-only mode, use **Set Site
 ## Configure a key or model
 
 - **API Protocol** can be set per key to OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, or Gemini API. The default uses Anthropic Messages for model IDs containing `claude`, Gemini API for IDs containing `gemini`, and OpenAI Responses for all other IDs. The selected address must support the chosen protocol.
-- **Site Token Group** (「站点令牌分组」) updates a manageable token on the site and can affect available models, routing, and billing rates. The DSH group name, enabled status, and selected models are saved locally.
+- **Site Token Group** (「站点令牌分组」) updates a manageable token on the site and can affect available models, routing, and billing rates. On a group card under **Groups** or **Sites and Keys**, click the site token group badge next to the title to open the list and pick another group. The DSH group name, enabled status, and selected models are saved locally. A manually pasted key without a recognized site token cannot be changed this way; its badge only shows the current state.
+- **Replace Key** (「更换密钥」) on a group card under **Sites and Keys** lets you paste a complete new API key and save it. The plugin first verifies the new key against the site and reads its model catalog; a failed check changes nothing. The group name, enabled status, API protocol, per-model parameter overrides, and whichever selected models the new key still serves are kept. Replacing only changes the key stored on this machine; tokens on the site are neither deleted nor modified. If the new key belongs to another recognizable site token, the site token group follows it; otherwise the old token binding is cleared.
 - Open **Parameters** (「参数」) on a model to set its display name, maximum output, image input, and reasoning levels. Image input requires support from both the model and the upstream channel. Chat messages and images go to the selected model API address.
 
 ## Set the context window for all gateway models
