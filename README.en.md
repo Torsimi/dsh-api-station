@@ -6,7 +6,7 @@ Connect multiple model gateways to DeepSeek Harness (DSH) and give each API key 
 
 ## Install
 
-Requires DeepSeek Harness `>=0.3.0-rc.1`. Install from GitHub into the `desktop` profile:
+Requires DeepSeek Harness `>=0.3.0-rc.1` (verified on `0.4.0-rc.1`). Install from GitHub into the `desktop` profile:
 
 ```sh
 dsh plugin --profile desktop add github:Torsimi/dsh-api-station
@@ -20,10 +20,12 @@ For a local install, choose the plugin folder under **Plugins → Add plugin**. 
 
 1. Go to **Settings → API Management Station → Sites and Keys** (「设置 → API管理站 → 站点与密钥」), then connect with the credentials you have.
    - **If you have an API key**, choose **Import Key** (「导入密钥」) and pick an existing site or enter a new site address. For a generic endpoint, select **OpenAI compatible · key only** (「OpenAI 兼容 · 仅密钥」). The plugin uses your key to read the site's model list during import.
+   - **To import several keys into one site**, choose **Import Key**, select an existing site, and switch to **Batch Paste** (「批量粘贴」). Paste one key per line (up to 30 per batch). The plugin verifies each key and skips duplicates or keys already stored locally. You can also switch to **Site Account Import** (「站点账号导入」) to read all active existing tokens from a signed-in New API or Sub2API account. Keys already stored locally are skipped, and no site token is modified or deleted.
    - **If you need account features**, choose **Add Site** (「添加站点」), select New API, Sub2API, or auto-detection, and sign in. To get a key for chat, import an existing key or choose **Create Key** (「新建密钥」) on the site card.
 2. Open **Groups → Manage Model Group** (「分组 → 管理模型组」), enable the group, and select the models you want in chat. You can name the group after its site or purpose. Gateway groups are also available under **Settings → Models** (「设置 → 模型」).
 
    The **site token group** badge next to a group title is clickable: on the **Groups** tab, click it to list the groups offered by the signed-in site account. Picking one moves that key's site token to the new group and re-reads its available models.
+
 3. Choose the group and model in the chat picker. If your endpoint only serves `/v1/chat/completions`, first set the key's **API Protocol** (「API 协议」) to **OpenAI Chat Completions** in the group editor.
 
 ## Switch the model API address for a site
@@ -43,11 +45,11 @@ If you first imported a New API or Sub2API site in key-only mode, use **Set Site
 
 Open **Usage → Unified Context Window** (「用量 → 统一上下文窗口」), choose a value, and select **Save Context Window** (「保存上下文窗口」). This setting is also available when you connect with only a key.
 
-| Option | How the window is set |
-| --- | --- |
+| Option    | How the window is set                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------- |
 | Automatic | Uses the plugin's configured window if present. Otherwise, the window is determined per model. |
-| Preset | Choose 128,000, 256,000, 320,000, 512,000, 768,000, or 1,050,000 tokens. |
-| Custom | Enter a whole number between 1,024 and 10,000,000 tokens. |
+| Preset    | Choose 128,000, 256,000, 320,000, 512,000, 768,000, or 1,050,000 tokens.                       |
+| Custom    | Enter a whole number between 1,024 and 10,000,000 tokens.                                      |
 
 The setting applies across all sites, keys, and models managed by this gateway. Each model's Parameters panel shows the effective window, which also caps the per-model maximum output. The upstream model still enforces its own capacity.
 
@@ -58,11 +60,11 @@ The setting applies across all sites, keys, and models managed by this gateway. 
 - **Top-up** (「充值」) lets you redeem a code, view an invitation code, or open the site's checkout when supported. Complete Sub2API payments and manage packages and subscriptions on the site.
 - **Diagnostics** (「诊断」) shows self-checks and recent streaming requests. If a model is missing, use **Refresh Models** (「刷新模型」) on the site card, then check whether the group is enabled and the model is selected.
 
-A key-only connection can serve chat requests. Balance, usage, and top-up require a supported site account. Removing an imported key clears its local entry. Deleting a key that the plugin created can also remove the token from the site.
+A key-only connection can serve chat requests. Balance, usage, and top-up require a supported site account. Removing an imported key clears its local entry. Deleting a key that the plugin created can also remove the token from the site. A site card can sign out or delete the site (including the default site) from the bottom action row. Sign-out and deletion clear the local session, keys, and groups and clear the saved default site address, but never delete tokens on the site.
 
 ## Data storage and network requests
 
-The plugin stores site sessions and API keys in the DSH credential store. Site addresses, model groups, and the unified context setting are written to `dshapi-fleet*.json` in the DSH data directory. Top-up exchange rates and balance display preferences are stored in the browser.
+The plugin stores site sessions and API keys in the DSH credential store. Site addresses, model groups, and the unified context setting are written to `dshapi-fleet*.json` in the DSH data directory. Top-up exchange rates and balance display preferences are stored in the browser. The saved group list decides which local keys stay active: after an upgrade or reinstall, orphaned credential-store keys that are not bound to any group are removed during startup reconciliation instead of being recreated as groups or counted in refresh summaries.
 
 Account requests use the original site address. Model discovery and chat use the selected model API address. The site can receive the credentials needed for the request, chat messages, and image attachments. Payments run through the site's own checkout.
 
