@@ -233,3 +233,11 @@ export async function callRoute(hub, cfg, path, body) {
 export async function readFleetFile(dir) {
   return JSON.parse(await readFile(join(dir, "dshapi-fleet.json"), "utf8"));
 }
+
+export async function writeFleetFile(dir, state) {
+  await writeFile(
+    join(dir, "dshapi-fleet.json"),
+    JSON.stringify(state),
+    "utf8",
+  );
+}

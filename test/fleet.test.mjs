@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FleetHub, parseBatchKeys } from "../lib/fleet.js";
-import { callRoute, readFleetFile, setupFleet } from "./helpers.mjs";
+import {
+  callRoute,
+  readFleetFile,
+  setupFleet,
+  writeFleetFile,
+} from "./helpers.mjs";
 
 const secrets = {
   existing: "sk-existing-0001",
@@ -167,7 +172,7 @@ test("refresh only counts visible local keys and reports real model totals", asy
   }
 });
 
-test("reconcile removes vault keys that are not bound to a saved group", async () => {
+test("reconcile restores vault keys that are not bound to a saved group", async () => {
   const fleet = await setupFleet({
     tokens: [
       {
@@ -198,7 +203,49 @@ test("reconcile removes vault keys that are not bound to a saved group", async (
       logger: { info() {}, warn() {} },
     });
     await reloaded.ensureReady();
-    assert.equal(reloaded.keyIndex.has(orphan.id), false);
+    assert.equal(reloaded.keyIndex.has(orphan.id), true);
+    assert.equal(reloaded.keyViews().length, 2);
+    assert.deepEqual(
+      reloaded
+        .keyViews()
+        .map((item) => item.name)
+        .sort(),
+      ["existing", "orphan"],
+    );
+    assert.equal(Object.keys(reloaded.state.providers).length, 2);
+    assert.equal(
+      (await reloaded.sessionFor(reloaded.state.sites[0]).listKeys()).length,
+      2,
+    );
+    const saved = await readFleetFile(fleet.dir);
+    assert.equal(Object.keys(saved.providers).length, 2);
+  } finally {
+    await fleet.cleanup();
+  }
+});
+
+test("an empty provider map never discards keys stored in the credential vault", async () => {
+  const fleet = await setupFleet({
+    tokens: [
+      {
+        id: 1,
+        name: "existing",
+        secret: secrets.existing,
+        groupId: "default",
+      },
+    ],
+    existing: [{ secret: secrets.existing, name: "existing", remoteId: 1 }],
+  });
+  try {
+    fleet.hub.state.providers = {};
+    await writeFleetFile(fleet.dir, fleet.hub.state);
+
+    const reloaded = new FleetHub({
+      credentials: () => fleet.credentials,
+      cfg: () => fleet.cfg,
+      logger: { info() {}, warn() {} },
+    });
+    await reloaded.ensureReady();
     assert.equal(reloaded.keyViews().length, 1);
     assert.equal(reloaded.keyViews()[0].name, "existing");
     assert.equal(Object.keys(reloaded.state.providers).length, 1);
