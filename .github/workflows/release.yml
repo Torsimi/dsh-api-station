@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish
+        required: true
+        type: string
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run tests
+        run: npm test
+      - name: Build release assets
+        run: |
+          mkdir -p dist
+          npm pack --pack-destination dist
+          cp dist/dsh-api-station-*.tgz dist/dsh-api-station.tgz
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/dsh-api-station-*.tgz dist/dsh-api-station.tgz --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" dist/dsh-api-station-*.tgz dist/dsh-api-station.tgz --repo "$GITHUB_REPOSITORY" --title "dsh-api-station $TAG" --generate-notes --verify-tag
+          fi
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
