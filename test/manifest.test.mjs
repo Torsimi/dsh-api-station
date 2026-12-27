@@ -10,7 +10,7 @@ test("manifest keeps the 0.3 compatibility floor and current release version", a
   const manifest = JSON.parse(
     await readFile(join(root, "package.json"), "utf8"),
   );
-  assert.equal(manifest.version, "0.2.1");
+  assert.equal(manifest.version, "0.2.2");
   assert.equal(manifest.engines.dsh, ">=0.3.0-rc.1");
   assert.equal(manifest.dsh.compatibility.dsh, ">=0.3.0-rc.1");
   assert.equal(

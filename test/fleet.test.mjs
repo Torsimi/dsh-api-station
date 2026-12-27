@@ -172,6 +172,141 @@ test("refresh only counts visible local keys and reports real model totals", asy
   }
 });
 
+test("unknown vision metadata defaults to image support while explicit false is respected", async () => {
+  const fleet = await setupFleet({
+    tokens: [
+      {
+        id: 1,
+        name: "existing",
+        secret: secrets.existing,
+        groupId: "default",
+      },
+    ],
+    existing: [{ secret: secrets.existing, name: "existing", remoteId: 1 }],
+  });
+  try {
+    fleet.gateway.gatewayModels = async () => [
+      { id: "model-unknown" },
+      { id: "model-vision", supports_vision: true },
+      { id: "model-text", supports_vision: false },
+    ];
+    const key = fleet.hub.keyViews()[0];
+    await fleet.hub.refreshKey(key.id);
+    const available = new Map(
+      fleet.hub.keyView(key.id).available.map((item) => [item.id, item]),
+    );
+    assert.equal(available.get("model-unknown").vision, true);
+    assert.equal(available.get("model-vision").vision, true);
+    assert.equal(available.get("model-text").vision, false);
+    assert.equal(available.get("model-text").visionExplicit, true);
+
+    const listed = fleet.hub.listModels(key.providerId);
+    assert.deepEqual(
+      listed.find((item) => item.id === "model-unknown").inputModalities,
+      ["text", "image"],
+    );
+    assert.deepEqual(
+      listed.find((item) => item.id === "model-text").inputModalities,
+      ["text"],
+    );
+  } finally {
+    await fleet.cleanup();
+  }
+});
+
+test("legacy unknown vision=false entries migrate and persist as image-capable", async () => {
+  const fleet = await setupFleet({
+    tokens: [
+      {
+        id: 1,
+        name: "existing",
+        secret: secrets.existing,
+        groupId: "default",
+      },
+    ],
+    existing: [{ secret: secrets.existing, name: "existing", remoteId: 1 }],
+  });
+  try {
+    const key = fleet.hub.keyViews()[0];
+    await fleet.hub.refreshKey(key.id);
+    const available = fleet.hub.state.providers[key.id].available[0];
+    available.vision = false;
+    delete available.visionExplicit;
+    await writeFleetFile(fleet.dir, fleet.hub.state);
+
+    const reloaded = new FleetHub({
+      credentials: () => fleet.credentials,
+      cfg: () => fleet.cfg,
+      logger: { info() {}, warn() {} },
+    });
+    await reloaded.ensureReady();
+    assert.equal(reloaded.keyView(key.id).available[0].vision, true);
+    const saved = await readFleetFile(fleet.dir);
+    const persisted = Object.values(saved.providers)
+      .flatMap((provider) => provider.available)
+      .find((model) => model.id === "model-a");
+    assert.equal(persisted.vision, true);
+  } finally {
+    await fleet.cleanup();
+  }
+});
+
+test("image input overrides survive reload and can enable an explicitly text-only model", async () => {
+  const fleet = await setupFleet({
+    tokens: [
+      {
+        id: 1,
+        name: "existing",
+        secret: secrets.existing,
+        groupId: "default",
+      },
+    ],
+    existing: [{ secret: secrets.existing, name: "existing", remoteId: 1 }],
+  });
+  try {
+    fleet.gateway.gatewayModels = async () => [
+      { id: "model-text", supports_vision: false },
+    ];
+    const key = fleet.hub.keyViews()[0];
+    await fleet.hub.refreshKey(key.id);
+    assert.equal(fleet.hub.keyView(key.id).available[0].vision, false);
+    assert.deepEqual(fleet.hub.listModels(key.providerId)[0].inputModalities, [
+      "text",
+    ]);
+
+    await fleet.hub.setModelOverride(key.id, "model-text", { vision: true });
+    assert.equal(fleet.hub.keyView(key.id).available[0].vision, true);
+    assert.deepEqual(fleet.hub.listModels(key.providerId)[0].inputModalities, [
+      "text",
+      "image",
+    ]);
+    assert.deepEqual(
+      fleet.hub.resolveModel(key.providerId, "model-text").inputModalities,
+      ["text", "image"],
+    );
+
+    const reloaded = new FleetHub({
+      credentials: () => fleet.credentials,
+      cfg: () => fleet.cfg,
+      logger: { info() {}, warn() {} },
+    });
+    await reloaded.ensureReady();
+    assert.equal(reloaded.keyView(key.id).available[0].vision, true);
+    assert.deepEqual(reloaded.listModels(key.providerId)[0].inputModalities, [
+      "text",
+      "image",
+    ]);
+
+    await reloaded.setModelOverride(key.id, "model-text", { vision: false });
+    assert.equal(reloaded.keyView(key.id).available[0].vision, false);
+    assert.deepEqual(reloaded.listModels(key.providerId)[0].inputModalities, [
+      "text",
+    ]);
+  } finally {
+    await fleet.cleanup();
+  }
+});
+
 test("reconcile restores vault keys that are not bound to a saved group", async () => {
   const fleet = await setupFleet({
     tokens: [
