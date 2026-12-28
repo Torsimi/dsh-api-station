@@ -64,7 +64,7 @@ A key-only connection can serve chat requests. Balance, usage, and top-up requir
 
 ## Data storage and network requests
 
-The plugin stores site sessions and API keys in the DSH credential store. Site addresses, model groups, and the unified context setting are written to `dshapi-fleet*.json` in the DSH data directory. Top-up exchange rates and balance display preferences are stored in the browser. Startup reconciliation never deletes keys from the credential store: after an upgrade, reinstall, or an empty group list, saved keys without group records are restored as groups, and refresh summaries count only keys that are actually shown.
+The plugin stores site sessions and API keys in the DSH credential store. Site addresses, model groups, and the unified context setting are written to `dshapi-fleet*.json` in the DSH data directory. Top-up exchange rates and balance display preferences are stored in the browser. The plugin waits for the DSH credential service before reading keys. Startup reconciliation never deletes keys from the credential store, and it never clears saved groups while the credential service is unavailable or a credential read fails: after an upgrade, reinstall, or an empty group list, saved keys without group records are restored as groups, and refresh summaries count only keys that are actually shown.
 
 Account requests use the original site address. Model discovery and chat use the selected model API address. The site can receive the credentials needed for the request, chat messages, and image attachments. Payments run through the site's own checkout.
 

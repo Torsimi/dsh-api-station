@@ -395,6 +395,85 @@ test("an empty provider map never discards keys stored in the credential vault",
   }
 });
 
+test("startup waits for the credential service and keeps saved groups on cold boot", async () => {
+  const fleet = await setupFleet({
+    tokens: [
+      {
+        id: 1,
+        name: "existing",
+        secret: secrets.existing,
+        groupId: "default",
+      },
+    ],
+    existing: [{ secret: secrets.existing, name: "existing", remoteId: 1 }],
+  });
+  try {
+    let available;
+    const reloaded = new FleetHub({
+      credentials: () => available,
+      cfg: () => fleet.cfg,
+      logger: { info() {}, warn() {} },
+    });
+    await assert.rejects(
+      reloaded.ensureReady(),
+      (error) => error?.code === "credentials_unavailable",
+    );
+    const savedWhileStarting = await readFleetFile(fleet.dir);
+    assert.equal(Object.keys(savedWhileStarting.providers).length, 1);
+    assert.equal(reloaded.keyViews().length, 0);
+
+    available = fleet.credentials;
+    await reloaded.ensureReady();
+    assert.equal(reloaded.keyViews().length, 1);
+    assert.equal(reloaded.keyViews()[0].name, "existing");
+    const savedAfterStart = await readFleetFile(fleet.dir);
+    assert.equal(Object.keys(savedAfterStart.providers).length, 1);
+  } finally {
+    await fleet.cleanup();
+  }
+});
+
+test("a credential read failure never clears saved groups and can be retried", async () => {
+  const fleet = await setupFleet({
+    tokens: [
+      {
+        id: 1,
+        name: "existing",
+        secret: secrets.existing,
+        groupId: "default",
+      },
+    ],
+    existing: [{ secret: secrets.existing, name: "existing", remoteId: 1 }],
+  });
+  try {
+    const failingCredentials = {
+      async readRecord() {
+        throw new Error("credential vault is temporarily locked");
+      },
+    };
+    let available = failingCredentials;
+    const reloaded = new FleetHub({
+      credentials: () => available,
+      cfg: () => fleet.cfg,
+      logger: { info() {}, warn() {} },
+    });
+    await assert.rejects(
+      reloaded.ensureReady(),
+      (error) => error?.code === "key_read_failed",
+    );
+    const savedWhileFailing = await readFleetFile(fleet.dir);
+    assert.equal(Object.keys(savedWhileFailing.providers).length, 1);
+
+    available = fleet.credentials;
+    await reloaded.ensureReady();
+    assert.equal(reloaded.keyViews().length, 1);
+    const savedAfterRetry = await readFleetFile(fleet.dir);
+    assert.equal(Object.keys(savedAfterRetry.providers).length, 1);
+  } finally {
+    await fleet.cleanup();
+  }
+});
+
 test("default site removal logs out, clears local state, and stays deleted after reload", async () => {
   const configOverrides = {
     apiBase: "https://configured.test",
