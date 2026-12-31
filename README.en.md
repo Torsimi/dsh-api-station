@@ -55,7 +55,7 @@ The setting applies across all sites, keys, and models managed by this gateway. 
 
 ## Check balances, usage, and request failures
 
-- **Balance** is available per site. Set each site's top-up exchange rate to total the selected balances in CNY.
+- **Balance** is available per site from the sidebar footer or the plugin panel. Set each site's top-up exchange rate to total different currencies in CNY. When some balances are unavailable, the panel shows a subtotal for the available sites and labels previously fetched values.
 - **Usage** shows the last 14 days of spending and paginated request details for signed-in sites. See charges, input and output token counts, and duration. Model search and result filters apply to the current page.
 - **Top-up** (「充值」) lets you redeem a code, view an invitation code, or open the site's checkout when supported. Complete Sub2API payments and manage packages and subscriptions on the site.
 - **Diagnostics** (「诊断」) shows self-checks and recent streaming requests. If a model is missing, use **Refresh Models** (「刷新模型」) on the site card, then check whether the group is enabled and the model is selected.
