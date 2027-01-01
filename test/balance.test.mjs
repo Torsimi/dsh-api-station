@@ -29,16 +29,18 @@ function fixture({ profile, keys = [], refreshKey, recentActivity } = {}) {
       return expired;
     },
   };
+  const unrelated = [];
   const routes = makeFleetRoutes({
     hub: {
-      ensureReady: async () => {},
-      keyViews: () => keys,
+      load: async () => {},
+      ensureReady: async () => { unrelated.push("reconcile"); },
+      keyViews: () => { unrelated.push("models"); return keys; },
       refreshKey,
       siteMetadata: () => [site],
       sessionFor: () => session,
       gatewayFor: () => ({ profile }),
-      refreshSiteFacts: async () => {},
-      siteGroups: async () => [],
+      refreshSiteFacts: async () => { unrelated.push("facts"); },
+      siteGroups: async () => { unrelated.push("groups"); return []; },
       moneyFor: () => ({ quotaPerUnit: 1e6, displayType: "USD", symbol: "$" }),
       providers: () =>
         recentActivity
@@ -50,6 +52,8 @@ function fixture({ profile, keys = [], refreshKey, recentActivity } = {}) {
     recentActivity,
   });
   return {
+    unrelated,
+    site,
     switchAccount(next) {
       account = next;
       session.epoch += 1;
@@ -160,6 +164,78 @@ test("an in-flight profile from a previous login cannot populate the new session
   const profile = await pending;
   assert.equal(profile.balanceStatus, "unavailable");
   assert.equal(profile.quota, null);
+});
+
+test("manual balances bypass the warm cache and retain only same-session stale values", async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const modes = [];
+  let quota = 17;
+  const f = fixture({
+    profile: async (_account, signal, options) => {
+      modes.push(options.balanceOnly);
+      if (quota === null) throw new Error("offline");
+      return options.balanceOnly ? { quota } : { quota, used_quota: 5 };
+    },
+  });
+  const read = async () => (await f.call("/balances")).sites[0];
+  const original = (await f.call()).sites[0];
+  f.unrelated.length = 0;
+  now++;
+  quota = 0;
+  const fresh = await read();
+  assert.deepEqual(modes, [false, true]);
+  assert.equal(fresh.balanceSession, original.balanceSession);
+  assert.equal(fresh.balanceReadAt, now);
+  assert.equal(fresh.quota, 0);
+  assert.equal(fresh.usedQuota, 5);
+  quota = null;
+  const stale = await read();
+  assert.equal(stale.balanceStatus, "stale");
+  assert.equal(stale.balanceReadAt, fresh.balanceReadAt);
+  assert.equal(stale.balanceSession, fresh.balanceSession);
+  assert.equal(stale.quota, 0);
+  assert.deepEqual(f.unrelated, []);
+  assert.equal((await f.call()).balanceStatus, "stale");
+  now += 360000;
+  assert.equal((await read()).balanceStatus, "stale");
+  quota = 55;
+  const recovered = await read();
+  assert.equal(recovered.balanceStatus, "ok");
+  assert.equal(recovered.quota, 55);
+  f.switchAccount({ userId: 42, accessToken: "new-login" });
+  quota = null;
+  const next = await read();
+  assert.notEqual(next.balanceSession, fresh.balanceSession);
+  assert.equal(next.balanceStatus, "unavailable");
+  assert.equal(next.quota, null);
+  f.expire();
+  const expired = await read();
+  assert.equal(expired.balanceSession, next.balanceSession);
+  assert.equal(expired.balanceStatus, "expired");
+});
+
+test("late manual responses cannot replace a new reading, login or site", async () => {
+  for (const change of ["read", "login", "site"]) {
+    const started = Promise.withResolvers();
+    const pending = Promise.withResolvers();
+    let first = true;
+    const f = fixture({
+      profile: async () => {
+        if (!first) return { quota: 10 };
+        first = false;
+        started.resolve();
+        return pending.promise;
+      },
+    });
+    const late = f.call("/balances");
+    await started.promise;
+    if (change === "login") f.switchAccount({ userId: 99, accessToken: "new" });
+    if (change === "site") f.site.baseUrl = "https://other.test";
+    if (change === "read") assert.equal((await f.call("/balances")).sites[0].quota, 10);
+    pending.resolve({ quota: 123 });
+    assert.notEqual((await late).sites[0]?.quota, 123);
+  }
 });
 
 test("receipt can recover a refresh-only login and requests just the balance", async () => {

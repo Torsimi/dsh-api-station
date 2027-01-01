@@ -9,6 +9,8 @@ const source = await readFile(
 );
 
 function loadClient({
+  react = {},
+  warnings = [],
   transport,
   fetch = async () => {
     throw new Error("unexpected browser fetch");
@@ -18,11 +20,12 @@ function loadClient({
   const window = {
     __ModuleLoader__: {
       load: ({ factory }) => {
-        client = factory(() => ({}));
+        client = factory(() => react);
       },
     },
   };
   runInNewContext(source, {
+    console: { warn: (...args) => warnings.push(args) },
     window,
     __DSH_TRANSPORT__: transport,
     fetch,
@@ -96,4 +99,74 @@ test("display totals distinguish mixed currency, partial, stale and zero balance
   assert.equal(partial.credit, 0);
   assert.equal(partial.partial, true);
   assert.equal(partial.stale, true);
+});
+
+test("non-JSON login denial is not replayed or confused with a site error", async () => {
+  const warnings = [], paths = [];
+  const client = loadClient({ warnings, transport: {}, fetch: async (path) => {
+    paths.push(path);
+    return paths.length === 1 ? new Response("private", { status: 403 }) :
+      Response.json({ ok: false, code: "site_error", error: "站点拒绝登录" }, { status: 403 });
+  }});
+  const login = () => client.__request("/sites/login", { method: "POST", body: { password: "private" } });
+  await assert.rejects(login(), { code: "request_denied", message: /DSH.*403.*原因未确认/ });
+  assert.equal(paths.length, 1);
+  assert.equal(warnings.length, 1);
+  assert.deepEqual(Object.keys(warnings[0][1]), ["time", "method", "path", "status", "type", "online"]);
+  assert.doesNotMatch(JSON.stringify(warnings), /private/);
+  await assert.rejects(login(), { code: "site_error", message: "站点拒绝登录" });
+  assert.equal(paths.length, 2);
+});
+
+const site = { id: "s", apiBase: "https://example.test", baseUrl: "https://example.test",
+  loggedIn: true, balanceSession: "one", quota: 500000, balanceStatus: "ok", keys: [] };
+const snapshot = { loggedIn: true, apiBase: site.apiBase, sites: [site] };
+const react = {
+  createElement: (type, props, ...children) => ({ type, props, children }),
+  useEffect() {}, useRef: current => ({ current }),
+  useState: initial => [typeof initial === "function" ? initial() : initial, () => {}],
+};
+
+test("hero refresh bypasses rejected model endpoint and marks stale, missing and recovered balances", async () => {
+  const calls = [];
+  let denied = false;
+  const client = loadClient({ react, fetch: async (path, init) => {
+    calls.push([init.method, path]);
+    if (denied || path.endsWith("/models/refresh")) return new Response("", { status: 403 });
+    return Response.json({ ok: true, data: { sites: [{ ...site, quota: 0 }] } });
+  }});
+  const store = client.statusStore;
+  store.accept(snapshot);
+  const hero = () => {
+    const panel = client.Section({}).children[0];
+    const summary = panel.type(panel.props).children[0];
+    return summary.type(summary.props);
+  };
+  const click = () => hero().children[0].children[1].children[0].props.onClick();
+  const label = () => hero().children[1].children[1].children[0];
+  await click();
+  assert.deepEqual(calls, [["GET", "/api/dshapi/balances"]]);
+  assert.equal(store.state.quota, 0);
+  denied = true;
+  await click();
+  assert.match(label(), /上次读取/);
+  assert.equal(store.state.sites[0].quota, 0);
+  store.accept({ ...snapshot, sites: [{ ...site, quota: null }] });
+  await click();
+  assert.match(label(), /暂时无法读取/);
+  denied = false;
+  await click();
+  assert.doesNotMatch(label(), /暂时无法读取|上次读取/);
+  client.toastStore.clear();
+});
+
+test("late balance results cannot overwrite a replacement session", async () => {
+  const { promise, resolve } = Promise.withResolvers();
+  const store = loadClient({ fetch: () => promise }).statusStore;
+  store.accept(snapshot);
+  const pending = store.refreshBalances();
+  store.accept({ ...snapshot, sites: [{ ...site, balanceSession: "two", quota: 42 }] });
+  resolve(Response.json({ ok: true, data: snapshot }));
+  await pending;
+  assert.equal(store.state.sites[0].quota, 42);
 });
