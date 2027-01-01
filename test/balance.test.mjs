@@ -34,6 +34,10 @@ function fixture({ profile, keys = [], refreshKey, recentActivity } = {}) {
     hub: {
       load: async () => {},
       ensureReady: async () => { unrelated.push("reconcile"); },
+      undiscoveredKeyIds() {
+        unrelated.push("discovery");
+        return keys.filter(key => key.fetchedAt === 0 && key.error == null).map(key => key.id);
+      },
       keyViews: () => { unrelated.push("models"); return keys; },
       refreshKey,
       siteMetadata: () => [site],

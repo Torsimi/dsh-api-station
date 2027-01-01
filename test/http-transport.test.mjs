@@ -49,6 +49,35 @@ test("shared Connection routes accept admitted requests and keep the existing JS
   assert.equal(mounted.size, 0);
 });
 
+test("manual balance is a read-only no-store route on shared and legacy hosts", async () => {
+  const routes = makeFleetRoutes({ hub: { load: async () => {}, siteMetadata: () => [] } })
+    .filter(route => route.path === "/api/dshapi/balances");
+  assert.equal(routes.length, 1);
+  let shared, legacy;
+  const disposeShared = registerPanelRoutes(routes, {
+    fetch: { register(route) { shared = route; return () => {}; } },
+  });
+  assert.deepEqual(shared.methods, ["GET"]);
+  const response = await shared.fetch(new Request(`https://desktop.example${shared.path}`));
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), { ok: true, data: { sites: [] } });
+  await disposeShared();
+  const disposeLegacy = registerPanelRoutes(routes, undefined, {
+    register(route) { legacy = route; },
+  });
+  assert.equal(legacy.auth, "required");
+  const req = Object.assign(Readable.from([]), {
+    method: "GET", headers: { host: "localhost" }, socket: { remoteAddress: "127.0.0.1" },
+  });
+  const headers = new Headers();
+  const res = { setHeader: (key, value) => headers.set(key, value), end(body) { this.body = body; } };
+  await legacy.handler(req, res, { principal: { kind: "owner" } });
+  assert.equal(res.statusCode, 200);
+  assert.equal(headers.get("cache-control"), "no-store");
+  assert.deepEqual(JSON.parse(res.body), { ok: true, data: { sites: [] } });
+  await disposeLegacy();
+});
+
 test("legacy HTTP keeps host admission and the origin check", async () => {
   const routes = makeFleetRoutes({
     hub: { revealKey: async () => assert.fail("request must be refused") },

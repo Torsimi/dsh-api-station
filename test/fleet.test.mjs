@@ -15,6 +15,53 @@ const secrets = {
   broken: "sk-broken-000004",
 };
 
+test("model views use one fresh context per batch and skip unrelated groups", async (t) => {
+  const fleet = await setupFleet({
+    existing: [
+      { secret: secrets.work, name: "work" },
+      { secret: secrets.backup, name: "backup" },
+    ],
+  });
+  t.after(() => fleet.cleanup());
+  const { hub, cfg } = fleet;
+  const [other, target] = Object.values(hub.state.providers);
+  for (const group of [other, target]) {
+    group.models = ["a", "b"];
+    group.available = group.models.map((id) => ({ id, name: id, tags: [id] }));
+    group.overrides.a = { maxTokens: 8192, vision: true };
+  }
+  let reads = 0;
+  hub.deps.cfg = () => {
+    reads++;
+    return cfg;
+  };
+  cfg.contextWindow = 4096;
+  const groups = hub.providers();
+  assert.equal(reads, 1);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[1].models[0].maxTokens, 4096);
+  assert.equal(groups[0].models[1].contextSource, "config");
+  groups[1].models[0].tags.push("edited");
+  cfg.contextWindow = 16384;
+  const views = hub.keyViews();
+  assert.equal(reads, 2);
+  assert.equal(views[1].available[0].maxTokens, 8192);
+  assert.deepEqual(views[1].available[0].tags, ["a"]);
+  Object.defineProperty(other, "available", {
+    get() { assert.fail("unrelated models accessed"); },
+  });
+  hub.state.contextWindow = 2048;
+  const id = target.providerId;
+  assert.equal(hub.providerInfo(id).name, target.name);
+  assert.equal(hub.resolveModel(id, "a").context.contextWindow, 2048);
+  assert.deepEqual(hub.listModels(id)[0].inputModalities, ["text", "image"]);
+  assert.equal(await hub.secretForProvider(id), secrets.backup);
+  target.enabled = false;
+  assert.deepEqual(hub.listModels(id), []);
+  assert.equal(await hub.secretForProvider(id), undefined);
+  assert.equal(await hub.secretForProvider(undefined), undefined);
+});
+
 test("parseBatchKeys trims, drops empty entries, and de-duplicates in order", () => {
   assert.deepEqual(parseBatchKeys(" sk-one \n\nsk-two, sk-one;sk-three "), [
     "sk-one",
