@@ -1,0 +1,3884 @@
+{
+  "config": {
+    "sites": 3,
+    "keysPerSite": 2,
+    "modelsPerKey": 20,
+    "warmup": 3,
+    "samples": 30,
+    "delays": [
+      0,
+      20
+    ]
+  },
+  "node": "v26.14.0",
+  "platform": "win32",
+  "react": "19.2.3",
+  "at": "2027-01-01T08:08:57.470Z",
+  "endpoint": "First React static panel HTML with verified amount; in-process routes and simulated gateways, not DSH or browser paint. Counts include callback settlement.",
+  "conditions": "Cold = fresh client + routes, ready hub; hot = cached status update; login = existing account through first synchronized amount; refresh = balance click; outage = second site offline (excluded).",
+  "builds": {
+    "67c362d": "6cd225da2a1213ef8d497eb19b83b5adcc2111a362b7ad1ade0c90e005e1414e"
+  },
+  "runs": [
+    {
+      "ref": "67c362d",
+      "ms": 0,
+      "action": "cold",
+      "raw": [
+        {
+          "elapsed": 2.5089000000000397,
+          "settled": 2.5135999999999967,
+          "displayed": "$14.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 2.5719000000001415,
+          "settled": 2.57529999999997,
+          "displayed": "$15.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.7937999999999192,
+          "settled": 1.7962999999999738,
+          "displayed": "$16.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.958699999999908,
+          "settled": 1.96349999999984,
+          "displayed": "$17.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.8854999999998654,
+          "settled": 1.8886999999999716,
+          "displayed": "$18.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 2.036299999999983,
+          "settled": 2.039600000000064,
+          "displayed": "$19.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.840599999999995,
+          "settled": 1.8446000000001277,
+          "displayed": "$20.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.8566999999998188,
+          "settled": 1.8600999999998749,
+          "displayed": "$21.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 2.149799999999914,
+          "settled": 2.152499999999918,
+          "displayed": "$22.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.7889999999999873,
+          "settled": 1.7922000000000935,
+          "displayed": "$23.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 2.419200000000046,
+          "settled": 2.42229999999995,
+          "displayed": "$24.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.8508999999999105,
+          "settled": 1.85349999999994,
+          "displayed": "$25.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.7970000000000255,
+          "settled": 1.79950000000008,
+          "displayed": "$26.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.7600999999999658,
+          "settled": 1.7635999999999967,
+          "displayed": "$27.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.8179999999999836,
+          "settled": 1.820600000000013,
+          "displayed": "$28.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 2.1550999999999476,
+          "settled": 2.1574000000000524,
+          "displayed": "$29.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.5143000000000484,
+          "settled": 1.5166000000001532,
+          "displayed": "$30.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.602100000000064,
+          "settled": 1.6053999999999178,
+          "displayed": "$31.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.9024000000001706,
+          "settled": 1.905100000000175,
+          "displayed": "$32.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 2.5929000000000997,
+          "settled": 2.596900000000005,
+          "displayed": "$33.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 4.607300000000123,
+          "settled": 4.611400000000003,
+          "displayed": "$34.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 2.2939000000001215,
+          "settled": 2.2968000000000757,
+          "displayed": "$35.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.774900000000116,
+          "settled": 1.7835000000000036,
+          "displayed": "$36.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.9067000000000007,
+          "settled": 1.9104000000002088,
+          "displayed": "$37.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.8446000000001277,
+          "settled": 1.8774000000000797,
+          "displayed": "$38.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.8130999999998494,
+          "settled": 1.8157999999998538,
+          "displayed": "$39.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.723700000000008,
+          "settled": 1.7265999999999622,
+          "displayed": "$40.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.6864000000000487,
+          "settled": 1.688899999999876,
+          "displayed": "$41.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.8805999999999585,
+          "settled": 1.883199999999988,
+          "displayed": "$42.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 1.8722000000000207,
+          "settled": 1.8770999999999276,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        }
+      ],
+      "summary": {
+        "p50": 1.8566999999998188,
+        "p95": 2.5929000000000997,
+        "local": 1,
+        "scans": 0,
+        "upstream": 3
+      }
+    },
+    {
+      "ref": "67c362d",
+      "ms": 0,
+      "action": "hot",
+      "raw": [
+        {
+          "elapsed": 2.2654999999999745,
+          "settled": 2.2684999999999036,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0192999999999302,
+          "settled": 1.023200000000088,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8824000000001888,
+          "settled": 0.8847000000000662,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8714999999999691,
+          "settled": 0.8735999999998967,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0386000000000877,
+          "settled": 1.0442000000000462,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.1388999999999214,
+          "settled": 1.140999999999849,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.231899999999996,
+          "settled": 1.233900000000176,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9332999999999174,
+          "settled": 0.9356000000000222,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.2238999999999578,
+          "settled": 1.2256999999999607,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.5961999999999534,
+          "settled": 1.598700000000008,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0616999999999734,
+          "settled": 1.0651000000000295,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9165000000000418,
+          "settled": 0.9183000000000447,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8927000000001044,
+          "settled": 0.8943000000001575,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0488000000000284,
+          "settled": 1.0506000000000313,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0208000000000084,
+          "settled": 1.0235999999999876,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0493000000001302,
+          "settled": 1.052699999999959,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9666000000001986,
+          "settled": 0.9705000000001291,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0580999999999676,
+          "settled": 1.0595999999998185,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8756999999998243,
+          "settled": 0.8771999999999025,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9321999999999662,
+          "settled": 0.9341999999999189,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8796999999999571,
+          "settled": 0.88149999999996,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8916999999999007,
+          "settled": 0.8934999999999036,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9045000000000982,
+          "settled": 0.9063000000001011,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8316999999999553,
+          "settled": 0.8332000000000335,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.30399999999986,
+          "settled": 1.306100000000015,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8834999999999127,
+          "settled": 0.8858000000000175,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8145999999999276,
+          "settled": 0.8161999999999807,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9318000000000666,
+          "settled": 0.9337000000000444,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9393999999999778,
+          "settled": 0.9413999999999305,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8778999999999542,
+          "settled": 0.8799999999998818,
+          "displayed": "$43.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        }
+      ],
+      "summary": {
+        "p50": 0.9332999999999174,
+        "p95": 1.5961999999999534,
+        "local": 1,
+        "scans": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "ref": "67c362d",
+      "ms": 0,
+      "action": "login",
+      "raw": [
+        {
+          "elapsed": 1.3392999999998665,
+          "settled": 1.3406999999999698,
+          "displayed": "$47.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 2.018899999999803,
+          "settled": 2.0215999999998076,
+          "displayed": "$48.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.5246999999999389,
+          "settled": 1.5269000000000688,
+          "displayed": "$49.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.3973000000000866,
+          "settled": 1.3989000000001397,
+          "displayed": "$50.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.262000000000171,
+          "settled": 1.2635000000000218,
+          "displayed": "$51.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.8634999999999309,
+          "settled": 1.8658000000000357,
+          "displayed": "$52.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.6838000000000193,
+          "settled": 1.6861999999998716,
+          "displayed": "$53.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.3976000000000113,
+          "settled": 1.3991000000000895,
+          "displayed": "$54.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.3995000000002165,
+          "settled": 1.4015000000001692,
+          "displayed": "$55.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.473600000000033,
+          "settled": 1.4756999999999607,
+          "displayed": "$56.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.3713999999999942,
+          "settled": 1.373199999999997,
+          "displayed": "$57.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.2811000000001513,
+          "settled": 1.2834000000000287,
+          "displayed": "$58.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.3433999999999742,
+          "settled": 1.345299999999952,
+          "displayed": "$59.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.5092999999999392,
+          "settled": 1.5108999999999924,
+          "displayed": "$60.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.2420999999999367,
+          "settled": 1.2441000000001168,
+          "displayed": "$61.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.7956000000001495,
+          "settled": 1.7984000000001288,
+          "displayed": "$62.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.7813999999998487,
+          "settled": 1.7837999999999283,
+          "displayed": "$63.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.685799999999972,
+          "settled": 1.6880999999998494,
+          "displayed": "$64.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.4261000000001332,
+          "settled": 1.4277999999999338,
+          "displayed": "$65.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.702600000000075,
+          "settled": 1.7044000000000779,
+          "displayed": "$66.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.1923999999999069,
+          "settled": 1.1941999999999098,
+          "displayed": "$67.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.4869999999998527,
+          "settled": 1.4885999999999058,
+          "displayed": "$68.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.262499999999818,
+          "settled": 1.264399999999796,
+          "displayed": "$69.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.3036999999999352,
+          "settled": 1.3053999999999633,
+          "displayed": "$70.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.2829999999999018,
+          "settled": 1.2855999999999312,
+          "displayed": "$71.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.8412000000000717,
+          "settled": 1.843499999999949,
+          "displayed": "$72.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.3174000000001342,
+          "settled": 1.3196000000000367,
+          "displayed": "$73.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.261700000000019,
+          "settled": 1.263400000000047,
+          "displayed": "$74.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.256800000000112,
+          "settled": 1.258600000000115,
+          "displayed": "$75.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 1.1161999999999352,
+          "settled": 1.1177999999999884,
+          "displayed": "$76.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        }
+      ],
+      "summary": {
+        "p50": 1.3973000000000866,
+        "p95": 1.8634999999999309,
+        "local": 2,
+        "scans": 0,
+        "upstream": 6
+      }
+    },
+    {
+      "ref": "67c362d",
+      "ms": 0,
+      "action": "refresh",
+      "raw": [
+        {
+          "elapsed": 11.450599999999895,
+          "settled": 12.226999999999862,
+          "displayed": "$80.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.831000000000131,
+          "settled": 11.545299999999997,
+          "displayed": "$81.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.617999999999938,
+          "settled": 12.268299999999954,
+          "displayed": "$82.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 9.837299999999914,
+          "settled": 10.438400000000001,
+          "displayed": "$83.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 9.758799999999837,
+          "settled": 10.448599999999942,
+          "displayed": "$84.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.092299999999796,
+          "settled": 10.783999999999878,
+          "displayed": "$85.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 12.470100000000002,
+          "settled": 13.167100000000119,
+          "displayed": "$86.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.939400000000205,
+          "settled": 11.519100000000208,
+          "displayed": "$87.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.267699999999877,
+          "settled": 10.887899999999945,
+          "displayed": "$88.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.259199999999964,
+          "settled": 10.952999999999975,
+          "displayed": "$89.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.86909999999989,
+          "settled": 11.513999999999896,
+          "displayed": "$90.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.102199999999812,
+          "settled": 10.827699999999822,
+          "displayed": "$91.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.880999999999858,
+          "settled": 12.58239999999978,
+          "displayed": "$92.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.126600000000053,
+          "settled": 11.711099999999988,
+          "displayed": "$93.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.08159999999998,
+          "settled": 11.710100000000239,
+          "displayed": "$94.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.764099999999871,
+          "settled": 11.423999999999978,
+          "displayed": "$95.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.258499999999913,
+          "settled": 10.884900000000016,
+          "displayed": "$96.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.083599999999933,
+          "settled": 10.714600000000246,
+          "displayed": "$97.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.754500000000007,
+          "settled": 11.429000000000087,
+          "displayed": "$98.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.928499999999985,
+          "settled": 11.552900000000136,
+          "displayed": "$99.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.707499999999982,
+          "settled": 11.5933,
+          "displayed": "$100.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.481400000000122,
+          "settled": 12.201800000000276,
+          "displayed": "$101.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.927400000000034,
+          "settled": 12.565200000000004,
+          "displayed": "$102.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.410499999999956,
+          "settled": 12.129799999999705,
+          "displayed": "$103.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.762099999999919,
+          "settled": 11.529599999999846,
+          "displayed": "$104.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.948300000000017,
+          "settled": 11.663700000000063,
+          "displayed": "$105.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.326799999999821,
+          "settled": 10.990600000000086,
+          "displayed": "$106.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.3746000000001,
+          "settled": 10.93329999999969,
+          "displayed": "$107.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 9.179299999999785,
+          "settled": 9.92009999999982,
+          "displayed": "$108.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 12.100000000000364,
+          "settled": 12.78590000000031,
+          "displayed": "$109.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        }
+      ],
+      "summary": {
+        "p50": 10.764099999999871,
+        "p95": 12.100000000000364,
+        "local": 2,
+        "scans": 6,
+        "upstream": 18
+      }
+    },
+    {
+      "ref": "67c362d",
+      "ms": 0,
+      "action": "outage",
+      "raw": [
+        {
+          "elapsed": 10.697999999999865,
+          "settled": 11.451799999999821,
+          "displayed": "$113.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.242799999999988,
+          "settled": 10.888699999999972,
+          "displayed": "$114.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.29890000000023,
+          "settled": 11.977900000000318,
+          "displayed": "$115.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.102300000000014,
+          "settled": 12.001600000000053,
+          "displayed": "$116.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.718600000000151,
+          "settled": 12.642899999999827,
+          "displayed": "$117.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.341399999999794,
+          "settled": 12.138300000000072,
+          "displayed": "$118.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.282400000000052,
+          "settled": 11.940599999999904,
+          "displayed": "$119.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.653099999999995,
+          "settled": 12.247299999999996,
+          "displayed": "$120.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.52119999999968,
+          "settled": 11.324699999999666,
+          "displayed": "$121.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.07510000000002,
+          "settled": 11.760199999999713,
+          "displayed": "$122.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 12.091899999999896,
+          "settled": 12.904899999999998,
+          "displayed": "$123.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 17.905499999999847,
+          "settled": 18.810199999999895,
+          "displayed": "$124.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 13.000700000000052,
+          "settled": 13.75440000000026,
+          "displayed": "$125.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 14.308800000000247,
+          "settled": 15.034799999999905,
+          "displayed": "$126.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 12.488299999999981,
+          "settled": 13.125700000000052,
+          "displayed": "$127.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 9.648599999999988,
+          "settled": 10.402600000000348,
+          "displayed": "$128.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.977800000000116,
+          "settled": 11.648699999999735,
+          "displayed": "$129.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.460700000000088,
+          "settled": 11.104699999999866,
+          "displayed": "$130.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.647899999999936,
+          "settled": 11.251900000000205,
+          "displayed": "$131.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 9.791200000000117,
+          "settled": 10.42930000000024,
+          "displayed": "$132.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.789099999999962,
+          "settled": 11.423999999999978,
+          "displayed": "$133.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.096700000000055,
+          "settled": 11.11790000000019,
+          "displayed": "$134.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 15.977899999999863,
+          "settled": 16.96349999999984,
+          "displayed": "$135.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 12.76949999999988,
+          "settled": 13.426600000000235,
+          "displayed": "$136.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.702600000000075,
+          "settled": 11.409500000000207,
+          "displayed": "$137.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.775800000000345,
+          "settled": 11.481700000000274,
+          "displayed": "$138.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.158100000000104,
+          "settled": 11.820400000000063,
+          "displayed": "$139.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.242300000000341,
+          "settled": 11.008000000000266,
+          "displayed": "$140.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 10.74369999999999,
+          "settled": 11.446399999999812,
+          "displayed": "$141.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 11.900900000000092,
+          "settled": 12.574200000000019,
+          "displayed": "$142.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        }
+      ],
+      "summary": {
+        "p50": 11.07510000000002,
+        "p95": 15.977899999999863,
+        "local": 2,
+        "scans": 6,
+        "upstream": 19
+      }
+    },
+    {
+      "ref": "67c362d",
+      "ms": 20,
+      "action": "cold",
+      "raw": [
+        {
+          "elapsed": 30.912000000000262,
+          "settled": 30.921000000000276,
+          "displayed": "$146.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 29.514599999999973,
+          "settled": 29.518999999999778,
+          "displayed": "$147.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 30.58670000000029,
+          "settled": 30.590300000000298,
+          "displayed": "$148.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.76650000000018,
+          "settled": 31.770500000000084,
+          "displayed": "$149.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.732100000000173,
+          "settled": 31.740299999999934,
+          "displayed": "$150.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 30.095200000000204,
+          "settled": 30.10680000000002,
+          "displayed": "$151.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 29.44939999999997,
+          "settled": 29.453700000000026,
+          "displayed": "$152.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 32.24549999999999,
+          "settled": 32.25639999999976,
+          "displayed": "$153.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 28.88079999999991,
+          "settled": 28.896999999999935,
+          "displayed": "$154.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 33.40119999999979,
+          "settled": 33.411299999999756,
+          "displayed": "$155.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 28.992099999999937,
+          "settled": 28.995600000000195,
+          "displayed": "$156.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 29.601900000000114,
+          "settled": 29.60570000000007,
+          "displayed": "$157.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.90079999999989,
+          "settled": 31.910100000000057,
+          "displayed": "$158.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.233400000000074,
+          "settled": 31.23739999999998,
+          "displayed": "$159.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 30.81809999999996,
+          "settled": 30.822200000000066,
+          "displayed": "$160.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.502700000000004,
+          "settled": 31.506399999999758,
+          "displayed": "$161.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.340799999999945,
+          "settled": 31.35480000000007,
+          "displayed": "$162.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 30.703500000000076,
+          "settled": 30.70679999999993,
+          "displayed": "$163.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 33.82060000000001,
+          "settled": 33.82409999999982,
+          "displayed": "$164.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 28.547700000000077,
+          "settled": 28.551699999999983,
+          "displayed": "$165.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.36130000000003,
+          "settled": 31.365299999999934,
+          "displayed": "$166.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 30.034099999999853,
+          "settled": 30.03819999999996,
+          "displayed": "$167.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 30.320400000000063,
+          "settled": 30.32400000000007,
+          "displayed": "$168.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.448100000000068,
+          "settled": 31.46289999999999,
+          "displayed": "$169.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.534700000000157,
+          "settled": 31.53879999999981,
+          "displayed": "$170.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 30.967399999999998,
+          "settled": 30.970800000000054,
+          "displayed": "$171.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 31.098899999999958,
+          "settled": 31.1261999999997,
+          "displayed": "$172.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 32.08640000000014,
+          "settled": 32.089800000000196,
+          "displayed": "$173.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 32.0322000000001,
+          "settled": 32.03690000000006,
+          "displayed": "$174.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        },
+        {
+          "elapsed": 29.913700000000063,
+          "settled": 29.926500000000033,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3
+        }
+      ],
+      "summary": {
+        "p50": 30.967399999999998,
+        "p95": 33.40119999999979,
+        "local": 1,
+        "scans": 0,
+        "upstream": 3
+      }
+    },
+    {
+      "ref": "67c362d",
+      "ms": 20,
+      "action": "hot",
+      "raw": [
+        {
+          "elapsed": 0.9284999999999854,
+          "settled": 0.9302000000002408,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.1349999999997635,
+          "settled": 1.1367999999997664,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.2656999999999243,
+          "settled": 1.268500000000131,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9920999999999367,
+          "settled": 0.9945999999999913,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.848700000000008,
+          "settled": 0.8505000000000109,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.7507999999997992,
+          "settled": 0.7521999999999025,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8976999999999862,
+          "settled": 0.8994000000002416,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9546999999997752,
+          "settled": 0.95699999999988,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0980999999997039,
+          "settled": 1.0997999999999593,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9042999999996937,
+          "settled": 0.9059999999999491,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.769800000000032,
+          "settled": 0.7714999999998327,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0406000000002678,
+          "settled": 1.0426000000002205,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.0165999999999258,
+          "settled": 1.018500000000131,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.028599999999642,
+          "settled": 1.0307999999999993,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.872899999999845,
+          "settled": 0.8746999999998479,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8396999999999935,
+          "settled": 0.8409999999998945,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.7695000000003347,
+          "settled": 0.7713000000003376,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8240000000000691,
+          "settled": 0.8260000000000218,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.7580000000002656,
+          "settled": 0.7595999999998639,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8328999999998814,
+          "settled": 0.8355000000001382,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.98700000000008,
+          "settled": 0.9889000000002852,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9229000000000269,
+          "settled": 0.92450000000008,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.7548000000001593,
+          "settled": 0.75649999999996,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8398999999999432,
+          "settled": 0.841899999999896,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8106000000002496,
+          "settled": 0.8121000000001004,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.9713999999999032,
+          "settled": 0.9733999999998559,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 1.234899999999925,
+          "settled": 1.23700000000008,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.8002999999998792,
+          "settled": 0.8016999999999825,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.744499999999789,
+          "settled": 0.7460000000000946,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        },
+        {
+          "elapsed": 0.7662999999997737,
+          "settled": 0.7677999999996246,
+          "displayed": "$175.00",
+          "local": [
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 0
+        }
+      ],
+      "summary": {
+        "p50": 0.872899999999845,
+        "p95": 1.234899999999925,
+        "local": 1,
+        "scans": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "ref": "67c362d",
+      "ms": 20,
+      "action": "login",
+      "raw": [
+        {
+          "elapsed": 125.19980000000032,
+          "settled": 125.20340000000033,
+          "displayed": "$179.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 125.27169999999933,
+          "settled": 125.27779999999984,
+          "displayed": "$180.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.61710000000039,
+          "settled": 122.6223,
+          "displayed": "$181.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.87840000000051,
+          "settled": 122.88320000000022,
+          "displayed": "$182.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 124.75560000000041,
+          "settled": 124.75860000000011,
+          "displayed": "$183.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 126.34779999999955,
+          "settled": 126.35319999999956,
+          "displayed": "$184.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.13550000000032,
+          "settled": 122.14149999999972,
+          "displayed": "$185.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 119.94360000000052,
+          "settled": 119.94830000000002,
+          "displayed": "$186.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.38660000000073,
+          "settled": 122.38930000000073,
+          "displayed": "$187.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 124.76600000000053,
+          "settled": 124.77180000000044,
+          "displayed": "$188.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 123.05629999999928,
+          "settled": 123.0598,
+          "displayed": "$189.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 125.99029999999948,
+          "settled": 125.99619999999959,
+          "displayed": "$190.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 124.0064999999995,
+          "settled": 124.01239999999962,
+          "displayed": "$191.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.26519999999982,
+          "settled": 122.27289999999994,
+          "displayed": "$192.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.23940000000039,
+          "settled": 122.2471999999998,
+          "displayed": "$193.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 121.80529999999999,
+          "settled": 121.81169999999929,
+          "displayed": "$194.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 121.8099000000002,
+          "settled": 121.8130000000001,
+          "displayed": "$195.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 123.64379999999983,
+          "settled": 123.64789999999994,
+          "displayed": "$196.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 121.59119999999984,
+          "settled": 121.59529999999995,
+          "displayed": "$197.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 123.2427000000007,
+          "settled": 123.2476000000006,
+          "displayed": "$198.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.8108000000002,
+          "settled": 122.8140999999996,
+          "displayed": "$199.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 123.34029999999984,
+          "settled": 123.34529999999995,
+          "displayed": "$200.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 124.75330000000031,
+          "settled": 124.75860000000011,
+          "displayed": "$201.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.23849999999948,
+          "settled": 122.24219999999968,
+          "displayed": "$202.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 125.96760000000086,
+          "settled": 125.97430000000077,
+          "displayed": "$203.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 124.13119999999981,
+          "settled": 124.13549999999941,
+          "displayed": "$204.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.78130000000056,
+          "settled": 122.78549999999996,
+          "displayed": "$205.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 125.5614999999998,
+          "settled": 125.5676999999996,
+          "displayed": "$206.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 122.46329999999944,
+          "settled": 122.46889999999985,
+          "displayed": "$207.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        },
+        {
+          "elapsed": 124.04469999999947,
+          "settled": 124.05269999999928,
+          "displayed": "$208.00",
+          "local": [
+            "/api/dshapi/sites/login",
+            "/api/dshapi/status"
+          ],
+          "scans": 0,
+          "profiles": 3,
+          "login": 1,
+          "facts": 1,
+          "groups": 1
+        }
+      ],
+      "summary": {
+        "p50": 123.05629999999928,
+        "p95": 125.99029999999948,
+        "local": 2,
+        "scans": 0,
+        "upstream": 6
+      }
+    },
+    {
+      "ref": "67c362d",
+      "ms": 20,
+      "action": "refresh",
+      "raw": [
+        {
+          "elapsed": 499.45380000000114,
+          "settled": 500.4999000000007,
+          "displayed": "$212.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 499.09310000000005,
+          "settled": 499.89769999999953,
+          "displayed": "$213.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 492.1328000000012,
+          "settled": 492.9419000000016,
+          "displayed": "$214.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 496.8055999999997,
+          "settled": 497.4520999999986,
+          "displayed": "$215.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 499.08849999999984,
+          "settled": 500.66200000000026,
+          "displayed": "$216.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 489.817500000001,
+          "settled": 490.8651000000009,
+          "displayed": "$217.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 492.6417000000001,
+          "settled": 493.6756999999998,
+          "displayed": "$218.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 497.7438000000002,
+          "settled": 498.4532999999992,
+          "displayed": "$219.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 499.53529999999955,
+          "settled": 500.96960000000036,
+          "displayed": "$220.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 493.7051999999985,
+          "settled": 494.4835000000003,
+          "displayed": "$221.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 498.366,
+          "settled": 499.4178000000011,
+          "displayed": "$222.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 492.5704999999998,
+          "settled": 493.3696,
+          "displayed": "$223.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 494.01940000000104,
+          "settled": 494.6877999999997,
+          "displayed": "$224.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 494.4984999999997,
+          "settled": 495.64639999999963,
+          "displayed": "$225.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 498.33480000000054,
+          "settled": 499.7224000000024,
+          "displayed": "$226.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 498.34959999999774,
+          "settled": 499.9331999999995,
+          "displayed": "$227.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 501.90139999999883,
+          "settled": 502.8279000000002,
+          "displayed": "$228.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 494.64570000000094,
+          "settled": 495.65539999999964,
+          "displayed": "$229.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 494.1769000000022,
+          "settled": 495.6857000000018,
+          "displayed": "$230.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 493.55609999999797,
+          "settled": 494.4575999999979,
+          "displayed": "$231.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 495.1261000000013,
+          "settled": 496.0414000000019,
+          "displayed": "$232.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 499.51590000000215,
+          "settled": 500.7907000000014,
+          "displayed": "$233.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 495.59660000000076,
+          "settled": 496.9912000000004,
+          "displayed": "$234.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 491.82290000000285,
+          "settled": 492.8125,
+          "displayed": "$235.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 495.83880000000136,
+          "settled": 497.02300000000105,
+          "displayed": "$236.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 493.6268999999993,
+          "settled": 495.6254999999983,
+          "displayed": "$237.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 495.49519999999757,
+          "settled": 496.96340000000055,
+          "displayed": "$238.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 494.8806000000004,
+          "settled": 495.53679999999804,
+          "displayed": "$239.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 495.332699999999,
+          "settled": 496.0707000000002,
+          "displayed": "$240.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 500.96259999999893,
+          "settled": 501.84029999999984,
+          "displayed": "$241.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 3,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        }
+      ],
+      "summary": {
+        "p50": 495.332699999999,
+        "p95": 500.96259999999893,
+        "local": 2,
+        "scans": 6,
+        "upstream": 18
+      }
+    },
+    {
+      "ref": "67c362d",
+      "ms": 20,
+      "action": "outage",
+      "raw": [
+        {
+          "elapsed": 497.6535999999978,
+          "settled": 529.2638000000006,
+          "displayed": "$245.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 497.74069999999847,
+          "settled": 527.7416000000012,
+          "displayed": "$246.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 501.575499999999,
+          "settled": 531.3715000000011,
+          "displayed": "$247.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 499.7328000000016,
+          "settled": 530.4154000000017,
+          "displayed": "$248.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 497.3380999999972,
+          "settled": 528.6057000000001,
+          "displayed": "$249.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 501.2053999999989,
+          "settled": 531.9840000000004,
+          "displayed": "$250.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 497.6570999999967,
+          "settled": 529.2780999999995,
+          "displayed": "$251.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 499.2420999999995,
+          "settled": 528.8578999999991,
+          "displayed": "$252.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 494.71190000000206,
+          "settled": 524.7184000000016,
+          "displayed": "$253.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 497.01929999999993,
+          "settled": 528.3332999999984,
+          "displayed": "$254.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 494.45310000000245,
+          "settled": 524.7744000000021,
+          "displayed": "$255.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 499.40740000000005,
+          "settled": 530.6244000000006,
+          "displayed": "$256.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 517.1749999999993,
+          "settled": 548.139100000004,
+          "displayed": "$257.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 493.2299000000057,
+          "settled": 521.5941000000021,
+          "displayed": "$258.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 497.56239999999525,
+          "settled": 528.1284999999989,
+          "displayed": "$259.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 497.11209999999846,
+          "settled": 528.587099999997,
+          "displayed": "$260.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 500.1094000000012,
+          "settled": 530.4492000000027,
+          "displayed": "$261.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 494.5969000000041,
+          "settled": 526.6517999999996,
+          "displayed": "$262.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 498.12370000000374,
+          "settled": 527.5935000000027,
+          "displayed": "$263.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 496.42839999999705,
+          "settled": 527.7124999999942,
+          "displayed": "$264.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 497.88210000000254,
+          "settled": 528.0316000000021,
+          "displayed": "$265.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 498.04899999999907,
+          "settled": 527.8253000000041,
+          "displayed": "$266.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 500.74609999999666,
+          "settled": 534.223699999995,
+          "displayed": "$267.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 483.02210000000196,
+          "settled": 512.7539000000033,
+          "displayed": "$268.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 501.84100000000035,
+          "settled": 529.1584999999977,
+          "displayed": "$269.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 496.2502999999997,
+          "settled": 526.9582999999984,
+          "displayed": "$270.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 495.4227000000028,
+          "settled": 527.8654000000024,
+          "displayed": "$271.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 495.78250000000116,
+          "settled": 525.2335999999996,
+          "displayed": "$272.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 499.02350000000297,
+          "settled": 531.3349000000017,
+          "displayed": "$273.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        },
+        {
+          "elapsed": 491.72060000000056,
+          "settled": 520.8775000000023,
+          "displayed": "$274.00",
+          "local": [
+            "/api/dshapi/models/refresh",
+            "/api/dshapi/status"
+          ],
+          "scans": 6,
+          "profiles": 4,
+          "facts": 3,
+          "groups": 3,
+          "pricing": 3
+        }
+      ],
+      "summary": {
+        "p50": 497.6535999999978,
+        "p95": 501.84100000000035,
+        "local": 2,
+        "scans": 6,
+        "upstream": 19
+      }
+    }
+  ]
+}
