@@ -9,6 +9,7 @@ const source = await readFile(
 );
 
 function loadClient({
+  tab,
   react = {},
   warnings = [],
   transport,
@@ -18,6 +19,7 @@ function loadClient({
 } = {}) {
   let client;
   const window = {
+    localStorage: { getItem: key => key === "dsh-api:tab" ? tab : null },
     __ModuleLoader__: {
       load: ({ factory }) => {
         client = factory(() => react);
@@ -158,6 +160,31 @@ test("hero refresh bypasses rejected model endpoint and marks stale, missing and
   await click();
   assert.doesNotMatch(label(), /暂时无法读取|上次读取/);
   client.toastStore.clear();
+});
+
+test("first and existing site forms share login and import without replay", async () => {
+  for (const onboarding of [true, false]) {
+    const calls = [];
+    const client = loadClient({ tab: "account", react, fetch: async (path, init) => {
+      calls.push([path.slice("/api/dshapi".length), JSON.parse(init.body || "{}")]);
+      const data = path.endsWith("/sites") ? { site } : path.endsWith("/status") ? snapshot : {};
+      return Response.json({ ok: true, data });
+    }});
+    client.statusStore.accept(onboarding ? { sites: [] } : snapshot);
+    const root = client.Section({}).children[0];
+    const find = node => node?.type === client.FleetTab ? node.props :
+      node?.children?.map(find).find(Boolean);
+    const form = find(root.type(root.props));
+    const input = { username: "test", password: "fixture" };
+    await form.onFleetLogin({ ...input, siteId: onboarding ? undefined : site.id, apiBase: site.apiBase });
+    await client.statusStore.inflight;
+    await form.onImportKey({ siteId: site.id, key: "fixture" });
+    assert.deepEqual(calls.map(([path]) => path), [
+      ...(onboarding ? ["/sites"] : []), "/sites/login", "/status", "/keys/import",
+    ]);
+    assert.deepEqual(calls.at(-3)[1], { ...input, siteId: site.id, fast: true });
+    client.toastStore.clear();
+  }
 });
 
 test("late balance results cannot overwrite a replacement session", async () => {
